@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Beta"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>window.LANG=(function(){try{var l=JSON.parse(localStorage.getItem('cdb_'+'lang'));if(l==='pt'||l==='en')return l}catch(e){}return/^pt/i.test(navigator.language||'')?'pt':'en'})();document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 /* arquivos do jogo: se a rede falhar, tenta de novo; se o arquivo sumiu (versão nova no ar), recarrega a página */
-window.__som={};window.__mus={};var ARQ={"pt":"j/pt-deeef2bfdc.js","en":"j/en-2c3d55e2b9.js","sons":"j/sons-40d9a9d923.js","mus-ceu":"j/mus-ceu-b02a25902f.js","mus-luta":"j/mus-luta-e9ea1d138d.js","mus-chefe":"j/mus-chefe-ec54a0d0f3.js","mus-abertura":"j/mus-abertura-492b4782e2.js"};(function(){var foi={},esp={};
+window.__som={};window.__mus={};var ARQ={"pt":"j/pt-c7733561ea.js","en":"j/en-1fcb856997.js","sons":"j/sons-40d9a9d923.js","mus-ceu":"j/mus-ceu-b02a25902f.js","mus-luta":"j/mus-luta-e9ea1d138d.js","mus-chefe":"j/mus-chefe-ec54a0d0f3.js","mus-abertura":"j/mus-abertura-492b4782e2.js","mus-carrega":"j/mus-carrega-92d4e6f131.js"};(function(){var foi={},esp={};
 window.__traz=function(n,f,i){i=i||0;if(!i){if(foi[n]===2){f&&f();return}if(f)(esp[n]=esp[n]||[]).push(f);if(foi[n])return;foi[n]=1}var s=document.createElement('script');s.src=ARQ[n]+(i>1?'?'+i:'');s.async=true;s.onload=function(){foi[n]=2;var L=esp[n]||[];esp[n]=0;L.forEach(function(g){g()})};
 s.onerror=function(){s.remove();if(i>=2&&(n==='pt'||n==='en')&&!/[?&]r=/.test(location.search)&&/^http/.test(location.protocol)&&navigator.onLine!==false){location.replace(location.pathname+'?r='+Date.now()+location.hash);return}setTimeout(function(){__traz(n,0,i+1)},Math.min(8000,600*(i+1)))};document.head.appendChild(s)};
 window.__pedeMus=function(k){__traz('mus-'+k)};
@@ -1325,6 +1325,65 @@ html[lang=en] #splash h1{font-size:clamp(34px,11.2vw,62px)!important;letter-spac
 /* chegada do último chefe: desenho grande, na largura toda */
 .chf.g{width:min(98vw,560px,74vh);aspect-ratio:192/132;margin-left:calc(min(98vw,560px,74vh)/-2);margin-top:calc(min(98vw,560px,74vh)*-.36)}#cheg .chf.g canvas{position:absolute;inset:0;width:100%;height:100%;opacity:1;transition:none}#cheg .chf.g .cor0{opacity:0;transition:opacity .25s steps(4)}#cheg.cor .chf.g .cor0{opacity:1}#cheg.treme .chf.g{animation:none}
 #cheg .chf.g~.chn{top:calc(42% + min(98vw,560px,74vh)*.36 + 6px)}
+/* ================= cartas novas: janela de céu + moldura por raridade (src/cartas.js) ================= */
+.cd{--u:2px;--cb:#12183c;border:calc(var(--u)*5) solid transparent!important;border-image:none!important;background:var(--cb)!important;background-clip:padding-box!important;box-shadow:none!important;color:#fff;padding:0!important;gap:0!important;image-rendering:pixelated;overflow:visible;isolation:isolate}
+.cd::after{content:"";position:absolute;inset:calc(var(--u)*-5);border:calc(var(--u)*9) solid transparent;border-image:var(--mq) 9/calc(var(--u)*9) stretch;z-index:1;pointer-events:none}
+.cd .ca{position:absolute;inset:0;z-index:0;background-repeat:no-repeat;background-position:50% 12%,50% 100%;background-size:92% auto,cover;image-rendering:pixelated}
+.cba{display:block;width:44px;aspect-ratio:28/26;background:center/contain no-repeat;image-rendering:pixelated}
+.cd .vl{position:absolute;left:0;right:0;bottom:-1px;z-index:2;text-align:center;font-size:28px;line-height:1;color:#fff!important;text-shadow:2px 2px 0 #0b0d1f,-2px 0 0 #0b0d1f,0 -2px 0 #0b0d1f,2px -2px 0 #0b0d1f,-2px 2px 0 #0b0d1f,0 3px 0 #0b0d1f}
+.cd .ar,.cd .upb,.cd .lvb{z-index:3}.cd .nm{color:#fff!important}.cd .tx,.cd .ux{color:#d5dbf8!important}
+.cd.t-atk{--cb:#2a0f22}.cd.t-def{--cb:#101c48}.cd.t-mag{--cb:#241640}
+.cd.up{--ub:#ffd84d}.cd.up .ca{box-shadow:inset 0 0 0 var(--u) #ffd84d,inset 0 0 0 calc(var(--u)*2) #0b0d1f}
+.cd.sel{transform:translateY(-12px)!important;filter:none!important;box-shadow:0 0 0 4px #ffd84d,0 0 16px #ffd84d!important}
+/* grande: janela em cima, nome e texto embaixo */
+.cd.big{--u:2.5px;padding:0 0 8px!important;justify-content:flex-start}
+.cd.big .ca{position:relative;inset:auto;flex:none;width:100%;height:auto;aspect-ratio:28/23;background-position:50% 60%,50% 50%;background-size:auto 88%,cover;border-bottom:var(--u) solid #0b0d1f;box-sizing:border-box}
+.cd.big.up .ca{box-shadow:none}
+.cd.big .nm{position:relative;z-index:2;align-self:stretch;margin:0 0 5px;padding:5px 2px 4px;font-size:19px;line-height:1;background:#0b0d1f66;color:#ffe58a!important;border-bottom:2px solid #0b0d1f;text-align:center}
+.cd.big .tx{position:relative;z-index:2;padding:0 5px;font-size:16px;line-height:1.12}.cd.big .ux{position:relative;z-index:2;margin:5px 5px 0;border-color:#5a66a8!important}
+.cd.big.lng .nm{font-size:16px}
+.cd.mq1 .nm{color:#9eeaff!important}.cd.mq2 .nm{color:#dcb8ff!important}.cd.mq4 .nm{color:#ffb0c4!important}.cd.mqs .nm{color:#fff3a0!important}
+/* lendária, mítica e estrelinha: um brilho passa na janela */
+.cd.big:is(.mq3,.mq4,.mqs) .ca::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,#ffffff66 48%,#ffffff22 53%,transparent 58%) no-repeat;transform:translateX(-100%);animation:cdbr 3.4s steps(24) infinite}.cd.big .ca{overflow:hidden}@keyframes cdbr{45%,100%{transform:translateX(100%)}}
+.cd.big.mq3{box-shadow:0 0 18px #ffb03a77!important}.cd.big.mq4{box-shadow:0 0 22px #ff4a6a99!important}.cd.big.mqs{box-shadow:0 0 24px #fff3a088!important}
+/* mão e miniaturas */
+#hand .cd .ca{background-position:50% 8%,50% 100%}
+.dks .cd,.ccd .cd,.pkc .cd.big,.grid.rw3 .cd,#rwc.rw3 .cd,.crow .cd{padding-left:0!important;padding-right:0!important}
+.dks .cd{--u:1.5px;aspect-ratio:.74!important}.dks.no{aspect-ratio:.74}.dks .cd .vl{font-size:22px!important}
+.ccd .cd{aspect-ratio:.68!important;padding:0!important}.ccd .cd .ca{background-position:50% 3%,50% 100%;background-size:84% auto,cover}.ccd .cd .vl{bottom:28px!important;font-size:24px!important}.ccd .cd .nm{position:absolute!important;left:0;right:0;top:auto!important;bottom:0!important;margin:0!important;z-index:2;display:flex!important;align-items:center;justify-content:center;height:29px;padding:0 1px;background:#0b0d1fd9;font-size:14px!important;line-height:.92!important;text-align:center}
+.pkc .cd.big,.grid.rw3 .cd.big,#rwc.rw3 .cd.big{--u:2px;padding:0 0 6px!important}.pkc .cd.big .nm,.grid.rw3 .cd.big .nm,#rwc.rw3 .cd.big .nm{font-size:16px!important}
+.crow .cd .vl{font-size:18px!important}
+.cdr .ri .cba{width:100%}.cms span .cba{width:52px;filter:brightness(0) opacity(.75)}
+/* no céu: o desenho em cima da estrela */
+.v2 .cell.st .cba{width:58%;margin-top:-6%;filter:drop-shadow(0 2px 0 #0b0d1f)}.v2 .cell.st .vl{margin-top:-9px!important;position:relative;z-index:2}
+.v2 .cell.st.k-egg .cba{width:96%;margin:-14% 0 0}
+.cell .dm .cba{width:52%;filter:grayscale(1) brightness(1.5);opacity:.7}.cell.pk .dm .cba{filter:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.cd.big .ca::after{animation:none!important}}
+/* ================= estrelinhas ================= */
+.v2 .cell.st.k-est .cba{width:104%;margin:-12% 0 0;filter:drop-shadow(0 2px 0 #0b0d1f)}.v2 .cell.st.k-est .vl{position:absolute;left:0;right:0;bottom:0;margin:0!important;text-align:center}.v2 .cell.st.k-est::before{inset:-26%}
+#hand .cd.mqs{box-shadow:0 0 14px #ffe58a99!important}#hand .cd.mqs.sel{box-shadow:0 0 0 4px #ffd84d,0 0 16px #ffd84d!important}
+#hand.dob::before{content:"×2";position:absolute;right:2px;top:-24px;font-size:24px;line-height:1;color:#0b0d1f;background:#ffd84d;border:2px solid #0b0d1f;padding:0 6px;z-index:5;animation:gbp2 .6s ease-in-out infinite alternate}#hand{position:relative}
+.estb h3{display:flex;justify-content:space-between;align-items:baseline}.estb h3 span{color:#ffd84d}
+.ests{display:grid;grid-template-columns:64px 64px minmax(0,1fr);gap:10px;align-items:start}.ests .dks .lvb{left:-6px;top:-7px;font-size:13px}.ests .dks.no{height:auto}
+.estg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.esti{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;place-items:center;aspect-ratio:1;background:#141a40;box-shadow:inset 0 0 0 2px #38428a;min-width:0}.esti .cba{width:84%}.esti.on{box-shadow:inset 0 0 0 3px #ffd84d;background:#3a3560}
+.esti.no{cursor:default;align-content:center}.esti.no .cba{width:58%;filter:brightness(0) opacity(.6)}.esti.no small{font-size:12px;line-height:1;color:#8f9ad8}
+.estn{height:12px;margin:-4px auto 8px;max-width:240px;background:#0b0d1f;border:2px solid #0b0d1f;box-shadow:0 0 0 2px #38428a}.estn i{display:block;height:100%;background:#ffd84d}
+.gpr{position:absolute;right:-22px;top:-16px;width:38px;height:40px;display:grid;place-items:center;z-index:3;animation:gbp2 1s ease-in-out infinite alternate}.gpr>*{grid-area:1/1}.gpr .cba{width:26px;margin-top:4px}.gpr svg{width:38px!important;height:40px!important}
+/* a estrelinha vira carta */
+.evc{position:absolute;z-index:4}.evc .cd{width:100%!important;--cw:100%!important;visibility:hidden;pointer-events:none}.evc.on .cd{visibility:visible;animation:evon .34s steps(5)}@keyframes evon{from{transform:scale(1.22);filter:brightness(3)}60%{transform:scale(.97)}to{transform:none}}
+.evc u{position:absolute;background:#ffe58a;box-shadow:0 0 0 2px #ffffff66;opacity:0;z-index:5}.evc.risca u{opacity:1}
+.evc u:nth-of-type(1){left:0;top:0;height:5px;width:100%;transform-origin:0 0}.evc u:nth-of-type(2){right:0;top:0;width:5px;height:100%;transform-origin:0 0}.evc u:nth-of-type(3){left:0;bottom:0;height:5px;width:100%;transform-origin:100% 0}.evc u:nth-of-type(4){left:0;top:0;width:5px;height:100%;transform-origin:0 100%}
+.evc.risca u:nth-of-type(odd){animation:evx .15s steps(6) backwards}.evc.risca u:nth-of-type(even){animation:evy .15s steps(6) backwards}.evc.risca u:nth-of-type(2){animation-delay:.15s}.evc.risca u:nth-of-type(3){animation-delay:.3s}.evc.risca u:nth-of-type(4){animation-delay:.45s}@keyframes evx{from{transform:scaleX(0)}}@keyframes evy{from{transform:scaleY(0)}}
+.evs{position:fixed;z-index:6;will-change:transform;filter:drop-shadow(0 0 10px #ffe58a)}.evp{position:fixed;z-index:5;width:6px;height:6px;background:var(--k);animation:evp .5s steps(5) forwards;pointer-events:none}@keyframes evp{to{transform:translateY(26px) scale(.3);opacity:0}}
+.evf{position:fixed;inset:0;z-index:7;background:#fff6d0;pointer-events:none;animation:evf .4s steps(6) forwards}@keyframes evf{from{opacity:.85}to{opacity:0}}
+#conv.vira .cvo{min-height:18px}#conv.vira .cvb{min-height:80px}#conv.vira:not(.fala) .cvb{visibility:hidden}#conv.vira .cvl{width:min(46vw,190px,28vh)}
+/* salvar a estrelinha */
+#resg{position:fixed;inset:0;z-index:58;background:#0b0d2c center/cover no-repeat;image-rendering:pixelated;text-align:center;animation:cvin .3s;overflow:hidden}#resg::before{content:"";position:absolute;inset:0;background:#05061a;opacity:.45}#resg.sai{opacity:0;transition:opacity .3s}
+#resg h2{position:absolute;left:8px;right:8px;top:calc(6vh + env(safe-area-inset-top));margin:0;font-size:32px;line-height:1.05;color:#fff;opacity:0;text-shadow:3px 3px 0 #0b0d1f}#resg h2 b{color:#ffd84d}#resg.livre h2{opacity:1;animation:chnm .3s steps(5)}
+.rgj{position:absolute;left:50%;top:32vh;width:150px;height:160px;margin-left:-75px;display:grid;place-items:center}.rgj>*{grid-area:1/1}.rgj .cba{width:92px;margin-top:10px}.gai svg{width:150px;height:160px;display:block}.rgj.treme{animation:cntr .24s steps(4)}.rgj.quebra .gai{animation:gaiq .6s steps(8) forwards}@keyframes gaiq{to{transform:translateY(70vh) rotate(24deg);opacity:.2}}
+.rgh{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));width:min(38vw,150px,20vh);transform:translateX(-50%)}.rgh svg{width:100%;display:block}#resg.livre .rgh svg{animation:vjoy .4s ease-in-out 2}
+.rgb{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto}.rgb p{margin:0 0 10px;font-size:19px;color:#fff}.rgb>*{animation:stIn .25s ease-out backwards}
+.choice>.cba{grid-row:span 2;width:64px;height:64px;box-sizing:border-box;background-color:#141a40;background-size:78% auto;border:3px solid #0b0d1f;box-shadow:0 0 0 2px #38428a}.relicbox .ri .cba{width:100%}.acc .cba{width:46px}.achi .cba{width:96px}
 </style>
 </head>
 <body class="v2 tr">
@@ -1334,10 +1393,10 @@ html[lang=en] #splash h1{font-size:clamp(34px,11.2vw,62px)!important;letter-spac
 #splash canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #splash h1{position:absolute;left:0;right:0;top:47%;margin:0;font-size:clamp(44px,13vw,68px);line-height:.9;letter-spacing:2px;color:#ffd84d;text-shadow:3px 3px 0 #b86a1a,6px 6px 0 #0b0d1f;opacity:0}
 #splash.ready h1{opacity:1;animation:spnm .5s steps(5)}@keyframes spnm{from{opacity:0;transform:scale(1.25)}}
-#splash .st,#splash .go{position:absolute;left:0;right:0;top:66%}
-#splash .st{font-size:22px;color:#c3caf5}
+#splash .st,#splash .go{position:absolute;left:0;right:0;top:62%}
+#splash .st{font-size:22px;color:#c3caf5;display:none}#splash.demora .st{display:block}
 #splash .go{font-size:30px;display:none;animation:spgo .9s steps(2) infinite}
-#splash.ready .go{display:block}#splash.ready .st{display:none}
+#splash.ready0 .go{display:block}#splash:not(.ready0) .tip{opacity:0;transition:opacity .3s}
 @keyframes spgo{50%{opacity:.25}}
 #splash .tip{position:absolute;left:10%;right:10%;top:80%;font-size:18px;color:#b9bfff}
 #splash .ver{position:absolute;left:0;right:0;bottom:2vh;font-size:14px;opacity:.5}
@@ -1361,11 +1420,13 @@ var CEU=window.__ceu={
  /* oy = quanto a câmera já desceu; p = 0 a 1 do carregamento; t = segundos */
  desenha:function(g,o,oy,p,t){g.drawImage(o.c,0,oy);var px=function(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y+oy),w||1,h||w||1)};
   o.q.forEach(function(e){if(e[1]+oy>o.H)return;var b=Math.sin(t*2+e[3])>.86;px(e[2]>.8?'#fff3a0':e[2]>.4?'#ffffff':'#a9b0e6',e[0],e[1]);if(b||e[2]>.94){px('#ffffff',e[0]-1,e[1],3,1);px('#ffffff',e[0],e[1]-1,1,3)}});
-  var f=p*L.length;L.forEach(function(l,i){var k=Math.max(0,Math.min(1,f-i));if(!k)return;var a=o.n[l[0]],b=o.n[l[1]],m=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));for(var j=0;j<=m*k;j++){var X=a[0]+(b[0]-a[0])*j/m,Y=a[1]+(b[1]-a[1])*j/m,v=p>=1&&((t*40-j-i*18)%190+190)%190<9;px(v?'#ffffff':p>=1?'#ffd84d':'#8fb4ff',X,Y);if(v)px('#fff3a0',X,Y-1)}if(k<1)px('#ffffff',a[0]+(b[0]-a[0])*k-1,a[1]+(b[1]-a[1])*k-1,3)});
-  o.n.forEach(function(e,i){var on=0;L.forEach(function(l,j){if((l[0]===i&&f>j)||(l[1]===i&&f>=j+1))on=1});var x=e[0],y=e[1];if(!on){px('#5a5f9a',x-1,y,3,1);px('#5a5f9a',x,y-1,1,3);return}var z=Math.sin(t*3+i*1.7)>.2?4:3,c=p>=1?'#ffd84d':'#cfe0ff';px(c,x-z,y,z*2+1,1);px(c,x,y-z,1,z*2+1);px('#ffffff',x-1,y-1,3,3)})}};
+  /* antes de acender: os pontos esperando ser ligados */
+  var f=p*L.length;if(p<1)L.forEach(function(l,i){if(f>i)return;var a=o.n[l[0]],b=o.n[l[1]],m=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));for(var j=5;j<m-3;j+=4)px((Math.floor(t*6)-j/4-i*3)%22===0?'#aab8ff':'#4b58a8',a[0]+(b[0]-a[0])*j/m,a[1]+(b[1]-a[1])*j/m)});
+  L.forEach(function(l,i){var k=Math.max(0,Math.min(1,f-i));if(!k)return;var a=o.n[l[0]],b=o.n[l[1]],m=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));for(var j=0;j<=m*k;j++){var X=a[0]+(b[0]-a[0])*j/m,Y=a[1]+(b[1]-a[1])*j/m,v=p>=1&&((t*40-j-i*18)%190+190)%190<9;px(v?'#ffffff':p>=1?'#ffd84d':'#8fb4ff',X,Y);if(v)px('#fff3a0',X,Y-1)}if(k<1)px('#ffffff',a[0]+(b[0]-a[0])*k-1,a[1]+(b[1]-a[1])*k-1,3)});
+  o.n.forEach(function(e,i){var on=0;L.forEach(function(l,j){if((l[0]===i&&f>j)||(l[1]===i&&f>=j+1))on=1});var x=e[0],y=e[1];if(!on){var k=Math.sin(t*2.4+i*.9)>.3,q=k?'#c3ccff':'#8790d8';px(q,x-2,y,5,1);px(q,x,y-2,1,5);if(k)px('#ffffff',x,y);return}var z=Math.sin(t*3+i*1.7)>.2?4:3,c=p>=1?'#ffd84d':'#cfe0ff';px(c,x-z,y,z*2+1,1);px(c,x,y-z,1,z*2+1);px('#ffffff',x-1,y-1,3,3)})}};
 if(navigator.webdriver&&!window.SITE&&!window.__verSplash){S.remove();window.__splash=0;return}
-var novo=0;try{novo=!JSON.parse(localStorage.getItem('cdb_tut'))}catch(e){}
-var wl=1;try{wl=JSON.parse(localStorage.getItem('cdb_prof')).worlds||1}catch(e){}
+var LE=function(k,d){try{var v=JSON.parse(localStorage.getItem('cdb_'+k));return v==null?d:v}catch(e){return d}};
+var novo=!LE('tut',0),wl=LE('prof',{}).worlds||1;
 /* topo do céu de cada mundo (a segunda cor é a primeira de VPAL, em v.js, para emendar com a cena) */
 var CO=[['#0a0d2c','#141a4a'],['#061026','#0a1c3e'],['#0a061c','#120c2c'],['#071024','#0c1c38'],['#10050e','#1c0a18'],['#031312','#06201f'],['#180820','#2a1238'],['#060a1c','#0c1430'],['#0e0a12','#1a1420'],['#020108','#05030f']][novo?0:(wl-1)%10];
 var cv=S.querySelector('canvas'),g=cv.getContext('2d'),w=S.clientWidth||innerWidth,h=S.clientHeight||innerHeight,u=CEU.u(w,h);cv.width=Math.ceil(w/u);cv.height=Math.ceil(h/u);var o=CEU.faz(cv.width,cv.height,CO);CEU.o=o;
@@ -1373,19 +1434,32 @@ var st=S.querySelector('.st'),tp=S.querySelector('.tip'),MS=EN?['Lighting up the
 var TP=EN?['Tip: arrows make a star fire its neighbor.','Tip: combos of 3+ stars are worth much more.','Tip: the icon above the enemy shows its next move.','Tip: boss chests may hold a Mythic item!','Tip: come back every day for a free gift.','Tip: rest before the boss!']:['Dica: as setas fazem uma estrela disparar a vizinha.','Dica: combos de 3+ estrelas valem muito mais.','Dica: o ícone em cima do inimigo mostra o que ele vai fazer.','Dica: baús de chefe podem trazer um item Mítico!','Dica: volte todo dia para o presente grátis.','Dica: descanse antes do chefe!'];
 /* quem chega pela primeira vez não vê dica: ainda não sabe do que ela fala */
 if(!novo)tp.textContent=TP[Math.random()*TP.length|0];S.querySelector('.go').textContent=EN?(novo?'Tap to begin':'Tap to play'):novo?'Toque para começar':'Toque para jogar';
-var p=0,vis=0,done=0,t0=performance.now(),tv=t0;CEU.t0=t0;
-function pinta(){if(!S.isConnected)return;var ag=performance.now(),q=Math.min(6,(ag-tv)/16.7),k=window.__gameReady?.13:.09;tv=ag;vis=Math.min(p,vis+Math.max((window.__gameReady?1.1:.35)*q,(p-vis)*(1-Math.pow(1-k,q))));CEU.desenha(g,o,0,vis/100,(performance.now()-t0)/1000);if(vis>=100&&done===1){done=2;S.classList.add('ready')}requestAnimationFrame(pinta)}requestAnimationFrame(pinta);
-function fecha(){if(done!==2)return;done=3;window.__splash=0;if(!novo){try{SFX.coin()}catch(e){}try{if(!document.getElementById('s-menu').hidden)toMenu()}catch(e){}}
+/* O celular só solta som depois do toque. Por isso o toque vem primeiro, com o jogo descendo por trás: aí a constelação se liga e cada estrela toca uma nota
+   da melodia da estrelinha, até o nome chegar com um acorde (arte/som/carrega.py). Nada disso espera à toa: se o jogo já chegou, é só o tempo da música. */
+var MEL=[-8,-5,0,-1,-3,-1,-5,-3,0,4],PASSO=novo?210:78,RESTO=novo?1200:560,som={},ac=null,saida=null;
+if(window.__pedeMus)__pedeMus('carrega');
+function liga(){var A=window.AudioContext||window.webkitAudioContext;if(!A||window.__mudo)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=window.__ac=window.__ac||new A();if(ac.state!=='running')ac.resume();saida=ac.createGain();saida.connect(ac.destination)}catch(e){ac=null}}
+/* decodifica antes do toque, para a primeira nota sair na hora */
+function chega(n){var d=(window.__mus||{}).carrega,O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return;if(!d){if(n<300)setTimeout(function(){chega(n+1)},60);return}try{var b=atob(d[5]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var p=new O(2,1,44100).decodeAudioData(u.buffer,function(q){som.b=q;som.d=d},function(){});if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function toca(de,dur,v,rate,volta){if(!som.b||!ac||ac.state!=='running')return null;var s=ac.createBufferSource(),g=ac.createGain();s.buffer=som.b;s.playbackRate.value=rate||1;g.gain.value=v;s.connect(g);g.connect(saida);if(volta){s.loop=true;s.loopStart=som.d[0];s.loopEnd=som.d[1];s.start(0,de)}else s.start(0,de,dur);return{s:s,g:g}}
+chega(0);
+function chao(){if(som.c||!som.b||!LE('mus',true))return;som.c=toca(som.d[0],0,0,1,1);if(som.c){var t=ac.currentTime;som.c.g.gain.setValueAtTime(0,t);som.c.g.gain.linearRampToValueAtTime(.7,t+.35)}}
+function nota(i){if(som.b&&LE('sfx',true))toca(som.d[2],1.4,.62,Math.pow(2,MEL[i%MEL.length]/12))}
+var p=0,vis=0,done=0,t0=performance.now(),tv=t0,tg=0,acesas=0;CEU.t0=t0;S.classList.add('ready0');
+/* done: 0 esperando o toque, 1 ligando, 2 nome na tela, 3 saiu */
+function pinta(){if(!S.isConnected)return;var ag=performance.now(),q=Math.min(120,ag-tv);tv=ag;
+ if(done===1){chao();var teto=window.__gameReady&&!window.__prep?100:88;vis=Math.min(teto,vis+q/PASSO*10);var n=Math.min(10,Math.floor(vis/10+.001));while(acesas<n)nota(acesas++);if(ag-tg>900&&!window.__gameReady){S.classList.add('demora');st.textContent=MS[Math.min(MS.length-1,Math.floor((ag-tg)/1300))]}if(vis>=100)nome()}
+ CEU.desenha(g,o,0,vis/100,(ag-t0)/1000);requestAnimationFrame(pinta)}requestAnimationFrame(pinta);
+function nome(){done=2;S.classList.remove('demora');S.classList.add('ready');if(LE('mus',true)||LE('sfx',true))toca(som.d?som.d[3]:0,3.3,.8);if(som.c){var t=ac.currentTime;som.c.g.gain.setValueAtTime(.7,t);som.c.g.gain.linearRampToValueAtTime(0,t+1.6);som.c.s.stop(t+1.7)}setTimeout(fecha,RESTO)}
+function fecha(){if(done!==2)return;done=3;window.__splash=0;try{window.__unlock&&__unlock()}catch(e){}if(!novo){try{if(!document.getElementById('s-menu').hidden)toMenu()}catch(e){}}
  var some=function(){S.classList.add('out');setTimeout(function(){S.remove()},500)};if(!novo){some();return}
  /* primeira vez: a cena assume este mesmo céu, sem corte */
  CEU.vivo=1;var n=0,e=function(){if(document.getElementById('cena')){S.remove();return}if(document.getElementById('conv')||++n>50){CEU.vivo=0;some();return}setTimeout(e,30)};e()}
-function tick(){if(done)return;if(window.SITE&&window.__gameReady)p=100;
- p=Math.min(window.__gameReady?100:92,p+(window.SITE?45:window.__gameReady?26:0)+7+Math.random()*11);
- st.textContent=MS[Math.min(MS.length-1,Math.floor(p/100*MS.length))];
- if(p>=100&&window.__gameReady&&!window.__prep){done=1;if(window.SITE)SITE.pronto();return}
- setTimeout(tick,window.__gameReady?60:120+Math.random()*110)}
-setTimeout(tick,window.SITE?20:120);
-S.addEventListener('click',fecha);
+/* 1º toque começa; outro toque, com o nome na tela, já entra */
+function toque(){if(done===0){done=1;tg=tv=performance.now();S.classList.remove('ready0');S.classList.add('vai');liga()}else if(done===2)fecha()}
+/* avisa o site que o jogo chegou, mesmo antes do toque */
+(function pr(){if(window.__gameReady){if(window.SITE)SITE.pronto();return}setTimeout(pr,window.SITE?20:60)})();
+S.addEventListener('click',toque);
 })();</script></div>
 
 <div id="app">
@@ -1465,6 +1539,6 @@ S.addEventListener('click',fecha);
 <div id="modal" hidden><div class="mbox"><h3 id="mt"></h3><div id="mb"></div><div class="btns" id="mf"></div></div></div>
 
 <script>(function(){if(LANG==='en'){var H={"Constelação":"Constellation","Acendendo estrelas...":"Lighting up the stars...","Toque para jogar":"Tap to play","Andar ":"Floor ","Ver baralho":"View deck","Opções":"Options","Cada carta vira uma estrela. Ligue as estrelas, crie correntes e devolva a lua ao céu.":"Every card becomes a star. Link the stars, build chains and bring the moon back to the sky.","Continuar jornada":"Continue run","Jogar":"Play","Passe":"Pass","Árvore":"Tree","Como jogar":"How to play","Escolha o caminho":"Choose your path","Velocidade":"Speed","Poder do herói":"Hero power","Abas":"Tabs","Inventário":"Bag","Mundos":"Worlds","Loja":"Shop","Pular":"Skip","Continuar":"Continue"},W=document.createTreeWalker(document.body,4),n;while(n=W.nextNode()){if(/SCRIPT|STYLE/.test(n.parentNode.tagName))continue;var k=n.nodeValue,q=H[k]||H[k.trim()];if(q)n.nodeValue=q}document.querySelectorAll('[aria-label]').forEach(function(e){var q=H[e.getAttribute('aria-label')];if(q)e.setAttribute('aria-label',q)});document.title=document.title.replace('Constelação','Constellation')}
-__traz(LANG,function(){var novo=0;try{novo=!JSON.parse(localStorage.getItem('cdb_tut'))}catch(e){}var q=novo?['mus-abertura','sons','mus-luta','mus-ceu','mus-chefe']:['sons','mus-ceu','mus-luta','mus-chefe'];function vai(){var n=q.shift();if(n)__traz(n,vai);else guarda()}/* depois do 'load': a barra do navegador não fica rodando por causa da música */if(document.readyState==='complete')vai();else addEventListener('load',function(){setTimeout(vai,0)});function guarda(){var W=navigator.serviceWorker;if(!W)return;W.register('sw.js').then(function(){return W.ready}).then(function(r){r.active.postMessage({arq:Object.keys(ARQ).filter(function(k){return k!=='pt'&&k!=='en'||k===LANG}).map(function(k){return ARQ[k]})})}).catch(function(){})}})})()</script>
+__traz(LANG,function(){var novo=0;try{novo=!JSON.parse(localStorage.getItem('cdb_tut'))}catch(e){}var q=novo?['mus-carrega','mus-abertura','sons','mus-luta','mus-ceu','mus-chefe']:['mus-carrega','sons','mus-ceu','mus-luta','mus-chefe'];function vai(){var n=q.shift();if(n)__traz(n,vai);else guarda()}/* depois do 'load': a barra do navegador não fica rodando por causa da música */if(document.readyState==='complete')vai();else addEventListener('load',function(){setTimeout(vai,0)});function guarda(){var W=navigator.serviceWorker;if(!W)return;W.register('sw.js').then(function(){return W.ready}).then(function(r){r.active.postMessage({arq:Object.keys(ARQ).filter(function(k){return k!=='pt'&&k!=='en'||k===LANG}).map(function(k){return ARQ[k]})})}).catch(function(){})}})})()</script>
 </body>
 </html>
