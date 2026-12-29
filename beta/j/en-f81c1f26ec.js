@@ -3,6 +3,7 @@
 const SNDB64=window.__som;
 const MUSB64=window.__mus;
 
+const MUSI={"m2":[50.23256,1,-2],"m3":[49.65517,1,-3],"m4":[45.0,1,1],"m5":[42.98507,1,2],"m6":[46.45161,1,2],"m7":[51.42857,1,0],"m8":[38.91892,1,3],"m9":[45.71429,1,-2],"mini":[42.35294,1,0],"mapa":[54.33962,1,-5],"loja":[51.42857,1,5],"descanso":[52.68293,1,5],"misterio":[41.73913,1,-5],"derrota":[19.151,0,2],"m10":[53.33333,1,-4],"devorador":[75.0,1,-5],"vitoria":[32.8946,0,2]};
 if(!window.__mus)window.__mus=MUSB64;/* a tela de carregamento usa a faixa dela */
 
 {
@@ -49,7 +50,7 @@ const SFX={
   poison(){snd('veneno')},
   rise(n){snd('constelacao',{rate:.9+n*.025})},
   /* fim da corrente ou do desenho: um som para cada quantidade de estrelas, de 3 a 9, no tom da música do mundo */
-  fim(n){if(n>2)snd('fim'+Math.min(9,n),{rate:typeof MZK!=='undefined'&&MZK.n?MZK.n.playbackRate.value:1})},
+  fim(n){if(n>2)snd('fim'+Math.min(9,n),{rate:typeof MZK!=='undefined'&&MZK.n?MZK.n.playbackRate.value*Math.pow(2,musSemi(MZK.k)/12):1})},
   hurt(){snd('hurt2',{rate:.95+Math.random()*.1})},
   coin(){snd('coin-collect')},
   draw(){snd('swipe',{rate:.85,v:.5})},
@@ -70,16 +71,30 @@ const SFX={
   yay(){snd('notification-ding',{rate:.8,v:.7})},
   fanfare(){snd('achievement')}
 };
-/* música: três faixas em arquivo (menu e mapa, luta, chefe). Cada uma repete sem emenda e troca com passagem suave */
-const MZK={buf:{},k:null,n:null,g:null,v:.5};
+/* música: ceu (menu), luta (Mundo 1) e chefe vão no jogo; as outras (src/mus, MUSI: volta, repete, tom) são arquivos à parte, só nas versões que os têm (window.__musTem). Sem o arquivo, toca a de antes (MFB). Cada uma repete sem emenda e troca com passagem suave */
+const MZK={buf:{},k:null,n:null,g:null,v:.5,pos:{},esp:{},fim:null},MFB={mini:'chefe',devorador:'chefe',mapa:'ceu',loja:'ceu',descanso:'ceu',misterio:'ceu',vitoria:'ceu',derrota:'ceu'};
+const musLuta=k=>/^(luta|chefe|mini|devorador|m\d+)$/.test(k||''),musTem=k=>!!MUSB64[k]||!!MUSI[k]&&(window.__musTem||[]).includes(k),musSemi=k=>(MUSI[k]||[0,0,0])[2];
 /* na ceninha de abertura e no pedido do Leon não tem música, só os sons da cena; ela entra com a primeira luta */
 const musCala=()=>!!($('cena')||document.querySelector('#conv.ja:not([data-luta])')||window.__splash);/* na tela de carregamento o som é o dela */
-function musWant(){try{return musCala()?null:document.querySelector('#conv[data-luta]')?'luta':C&&R&&!$('s-combat').hidden?(C.type==='boss'||(R.mk&&C.e&&C.e.k===R.mk)?'chefe':'luta'):'ceu'}catch(e){return'ceu'}}
-function musLoad(k){if(MZK.buf[k]!==undefined)return;if(!MUSB64[k]){if(window.__pedeMus)__pedeMus(k);return}MZK.buf[k]=null;for(const o in MZK.buf)if(o!==k&&o!==MZK.k&&o!=='ceu')delete MZK.buf[o];
+/* o lugar do jogo escolhe a música */
+function musOnde(){if(musCala())return null;if(document.querySelector('#conv[data-luta]'))return'luta';const v=x=>!$('s-'+x).hidden;
+  if(v('combat')&&C&&R)return C.type==='boss'?(C.e&&C.e.k==='devorador'?'devorador':'chefe'):R.mk&&C.e&&C.e.k===R.mk?'mini':R.w>1&&!C.tut?'m'+R.w:'luta';
+  if(v('end')||v('clear'))return MZK.fim||(v('end')?'ceu':'mapa');if(v('bag'))return BAG.tab==='shop'?'loja':'ceu';if(v('menu')||v('worlds')||!R)return'ceu';
+  return v('rest')?'descanso':v('event')?'misterio':v('chest')&&$('shp')?'loja':'mapa'}
+function musWant(){try{const k=musOnde();if(!k||/^(ceu|luta|chefe)$/.test(k))return k;const f=MFB[k]||'luta';if(!musTem(k))return f;
+  /* arquivo que não chega (sem internet): espera 5 s e fica com a de antes */
+  if(MUSB64[k]||MZK.k===k)return k;const t=Date.now();MZK.esp[k]=MZK.esp[k]||t;return t-MZK.esp[k]>5000?f:k}catch(e){return'ceu'}}
+const musFica=k=>k===MZK.k||k===($('s-menu').hidden&&$('s-worlds').hidden&&R?'mapa':'ceu');
+function musLoad(k){if(MZK.buf[k]!==undefined)return;if(!MUSB64[k]){if(window.__pedeMus)__pedeMus(k);return}MZK.buf[k]=null;for(const o in MZK.buf)if(o!==k&&!musFica(o))delete MZK.buf[o];
   try{const s=atob(MUSB64[k][1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const p=AU.ctx.decodeAudioData(u.buffer,b=>{MZK.buf[k]=b;musTick()},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function musTick(){const c=AU.ctx;if(!c||c.state!=='running'||!AU.mus||document.hidden)return;const k=musWant(),w=k==='ceu'?1:AU.mw||1;if(!k){if(MZK.n){const q=c.currentTime,a=MZK.g;a.gain.cancelScheduledValues(q);a.gain.setValueAtTime(a.gain.value,q);a.gain.linearRampToValueAtTime(0,q+.5);MZK.n.stop(q+.6);MZK.n=MZK.k=MZK.g=null}musLoad(store.get('tut',0)?'ceu':'luta');return}if(ABT.n){ABT.vale=0;abPara(.6)}if(k===MZK.k&&w===MZK.w)return;if(!MZK.buf[k]){musLoad(k);return}
-  const t=c.currentTime,g=c.createGain(),s=c.createBufferSource();if(MZK.n){const a=MZK.g,b=MZK.n;a.gain.cancelScheduledValues(t);a.gain.setValueAtTime(a.gain.value,t);a.gain.linearRampToValueAtTime(0,t+.8);b.stop(t+.9)}
-  s.buffer=MZK.buf[k];s.loop=true;s.playbackRate.value=Math.pow(2,([0,0,-2,-3,1,2][w]||0)/12);s.loopStart=.3;s.loopEnd=.3+MUSB64[k][0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(MZK.v,t+(k==='ceu'?1.4:.5));s.connect(g);g.connect(AU.musG);s.start(t,.3);MZK.k=k;MZK.w=w;MZK.n=s;MZK.g=g;for(const o in MZK.buf)if(o!==k&&o!=='ceu')delete MZK.buf[o]}
+/* no mapa, já desce o que este mapa vai usar, uma de cada vez */
+function musAntes(){if(!R||!window.__musTem||navigator.connection&&navigator.connection.saveData)return;const t=Date.now();if(t-(MZK.ant||0)<1500)return;MZK.ant=t;const k=['mapa',R.w>1?'m'+R.w:'luta',R.mk?'mini':R.w===NW?'devorador':'chefe','misterio','descanso','loja','derrota',R.mk?'':'vitoria'].find(k=>k&&!MUSB64[k]&&musTem(k)&&!(MZK.ped||(MZK.ped={}))[k]);if(k){MZK.ped[k]=1;__pedeMus(k)}}
+/* sai uma, entra outra; mapa, menu, loja e descanso voltam de onde pararam, luta começa do começo */
+function musSai(t,d){if(!MZK.n)return;const a=MZK.g,b=MZK.n,k=MZK.k;if(!musLuta(k)&&b.loop){const v=MUSB64[k][0];MZK.pos[k]=((MZK.de+(t-MZK.ini)*MZK.r)%v+v)%v}b.onended=null;a.gain.cancelScheduledValues(t);a.gain.setValueAtTime(a.gain.value,t);a.gain.linearRampToValueAtTime(0,t+d);b.stop(t+d+.1);MZK.n=MZK.k=MZK.g=null}
+function musTick(){const c=AU.ctx;if(!c||c.state!=='running'||!AU.mus||document.hidden)return;const k=musWant(),w=k==='luta'||k==='chefe'?AU.mw||1:1;if(!k){musSai(c.currentTime,.5);musLoad(store.get('tut',0)?'ceu':'luta');return}if(ABT.n){ABT.vale=0;abPara(.6)}if(k===MZK.k&&w===MZK.w){musAntes();return}if(!MZK.buf[k]){musLoad(k);return}
+  const t=c.currentTime,lu=musLuta(k),um=MUSI[k]&&!MUSI[k][1];musSai(t,um?.35:.8);const g=c.createGain(),s=c.createBufferSource(),r=Math.pow(2,([0,0,-2,-3,1,2][w]||0)/12),de=!lu&&!um&&MZK.pos[k]||0;
+  s.buffer=MZK.buf[k];s.playbackRate.value=r;if(!um){s.loop=true;s.loopStart=.3;s.loopEnd=.3+MUSB64[k][0]}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(MZK.v,t+(um?.05:lu?.5:1.2));s.connect(g);g.connect(AU.musG);s.start(t,um?0:.3+de);
+  s.onended=()=>{if(MZK.n===s){MZK.n=MZK.k=MZK.g=null;if(MZK.fim===k)MZK.fim=null;musTick()}};MZK.k=k;MZK.w=w;MZK.n=s;MZK.g=g;MZK.r=r;MZK.de=de;MZK.ini=t;delete MZK.esp[k];for(const o in MZK.buf)if(!musFica(o))delete MZK.buf[o]}
 /* trilha da ceninha (arte/som/abertura.py): uma faixa só, presa aos tempos da cena; a parte triste repete até a pessoa aceitar */
 const ABT={b:null,n:null,g:null,ini:3.4,cena:12};
 function abPrepara(f){const d=MUSB64.abertura;if(ABT.b){f&&f();return}if(ABT.foi){if(f)ABT.f=f;return}if(!d){if(window.__pedeMus)__pedeMus('abertura');if((ABT.k=(ABT.k||0)+1)<60)setTimeout(()=>abPrepara(f),150);return}ABT.foi=1;ABT.f=f;
@@ -624,7 +639,7 @@ vagalume:{n:'Lantern Firefly',hp:60,mini:1,ab:'lanterna',p:[[A(6)],[N(2),D(6)],[
 feno:{n:'Hay Hedgehog',hp:62,mini:1,ab:'espinhos',p:[[D(8),A(4)],[A(7)],[A(2,4)],[H(14,12)]]},
 gralha:{n:'Thief Jackdaw',hp:64,mini:1,ab:'tentaculo',abn:'ladra',p:[[A(7)],[E(2),A(3)],[A(3,3)],[H(15,12)]]},
 caranguejoc:{n:'Crowned Crab',hp:88,mini:1,ab:'capacete',abn:'garras',p:[[D(10),A(5)],[A(9)],[Zo('row','bite',6)],[H(16,14)]]},
-medusa:{n:'Star Medusa',hp:92,mini:1,ab:'choque',p:[[A(4,2)],[Zo('col','bite',7)],[N(2),A(5)],[H(17,14)]]},
+medusa:{n:'Star Medusa',hp:92,mini:1,ab:'olhar',p:[[A(4,2)],[Zo('col','bite',7)],[N(2),A(5)],[H(17,14)]]},
 lula:{n:'Inky Squid',hp:95,mini:1,ab:'noite',abn:'tinta',p:[[A(8)],[N(3)],[A(3,3)],[H(18,15)]]},
 caolunar:{n:'Moon Hound',hp:104,mini:1,ab:'frenesi',abn:'uivo',p:[[A(8)],[D(9),A(4)],[A(4,3)],[H(18,15)]]},
 coelhol:{n:'Moon Rabbit',hp:107,mini:1,ab:'fogo',abn:'martelo',p:[[A(9)],[Zo('col','erase'),A(4)],[D(8),A(5)],[H(19,16)]]},
@@ -633,7 +648,7 @@ raposaf:{n:'Ghost Fox',hp:128,mini:1,ab:'sumico',p:[[A(10)],[A(4,3)],[N(2),A(6)]
 ieti:{n:'Yeti Cub',hp:131,mini:1,ab:'gelado',abn:'bolaneve',p:[[A(10)],[D(10),A(5)],[A(5,2)],[H(22,18)]]},
 narval:{n:'Aurora Narwhal',hp:134,mini:1,ab:'cacador',abn:'chifre',p:[[Zo('col','bite',9)],[A(11)],[D(10),A(5)],[H(22,19)]]},
 galo:{n:'Lava Rooster',hp:142,mini:1,ab:'frenesi',abn:'crista',p:[[A(11)],[Zo('row','burn',8)],[A(5,3)],[H(23,19)]]},
-escorpiao:{n:'Obsidian Scorpion',hp:146,mini:1,ab:'casco',abn:'carapaca',p:[[D(12),A(6)],[A(12)],[A(4,3)],[H(24,20)]]},
+escorpiao:{n:'Obsidian Scorpion',hp:146,mini:1,ab:'ferrao',p:[[D(12),A(6)],[A(12)],[A(4,3)],[H(24,20)]]},
 dragaom:{n:'Little Magma Dragon',hp:150,mini:1,ab:'erupcao',abn:'bafo',p:[[A(11)],[Zo('row','burn',9)],[D(10),A(6)],[H(24,20)]]},
 coruja:{n:'Eclipse Owl',hp:56,ab:'noite',p:[[A(6)],[Zo('row','erase'),A(3)],[H(12,10)],[N(2),D(6)]]},
 golem:{n:'Stone Guardian',hp:62,ab:'regen',p:[[D(10)],[H(14,12)],[M(2,3)],[A(6),D(5)]]},
@@ -675,7 +690,7 @@ rino:{n:'Magma Rhino',hp:135,ab:'frenesi',p:[[D(12),A(6)],[A(12)],[H(22,19)],[A(
 vulcao:{n:'Ancient Volcano Turtle',hp:240,ab:'erupcao',p:[[A(10)],[M(3,6),D(10)],[H(24,20)],[Zo('row','burn',9)],[N(2),A(5,2)]],p2:[[A(9)],[Zo('col','burn',9)],[A(5,3)],[H(26,22)],[B(2),D(12)]]},
 mamute:{n:'Elder Aurora Mammoth',hp:215,ab:'nevasca',p:[[A(9)],[M(3,5),D(8)],[H(21,17)],[N(2),A(4,2)],[Zo('row','bite',8)]],p2:[[A(8)],[Zo('col','burn',8)],[A(4,3)],[H(23,19)],[B(2),D(10)]]}
 };
-const AB={teia:['Web','Traps 1 star when it attacks.'],laminas:['Twin blades','+10 damage every 2 actions.'],pocao:['Green potion','Heals 30 on each action.'],musgo:['Moss hide','Your hits deal 10 less.'],charada:['Riddle','Clears a marked row.'],fumaca:['Smoke','Every 3 turns, takes only half damage.'],escudao:['Golden shield','Ignores your 1st hit each turn.'],danca:['Blade dance','+20 damage if you have no shield.'],chifrada:['Electric ram','Pierces 30 of your shield.'],leque:['Fan','Turns the arrows of 1 of your stars.'],macaquice:['Monkey business','Steals 1 of your cards every 2 turns.'],valsa:['Waltz','Swaps 2 of your stars.'],oleo:['Fresh oil','+40 shield on each action.'],vaporq:['Hot steam','Each of your hits deals 10 damage back.'],gemeo:['One for the other','Comes back once with 30% health.'],colheita:['Harvest','Heals 30 per star it puts out.'],flora:['Flower\'s hunger','Mushrooms every 2 turns. Left one? She heals 120.'],farao:['Royal mirage','Hides its move every 2 turns. Ignores your 1st hit.'],tita:['Storm','2 bolts every 2 turns.'],colosso:['Right on time','The sky spins every 2 turns. On the 4th, hits 50% harder.'],devorador:['Devour','Every 2 turns, swallows 1 spot and gains +10 strength.'],lanterna:['Lantern','+40 shield on each action.'],ladra:['Thief','Steals 1 of your cards every 2 turns.'],garras:['Crown claws','Ignores your 1st hit each turn.'],tinta:['Ink','Clears a marked row.'],uivo:['Moon howl','+10 damage every 2 actions.'],martelo:['Hammer','Smashes a marked column.'],ima:['Magnet','Swaps 2 of your stars.'],bolaneve:['Snowball','Freezes 1 star when it attacks.'],chifre:['Horn','+20 damage if you have no shield.'],crista:['Fire crest','+10 damage every 2 actions.'],carapaca:['Carapace','Your hits deal 10 less.'],bafo:['Magma breath','Ember every 2 turns. Not used? 40 damage.'],renascer:['Rebirth','Comes back once with 30% HP.'],erupcao:['Eruption','Ember every 2 turns. Not used? 40 damage.'],gelado:['Icy claw','Freezes 1 star when it attacks.'],nevasca:['Blizzard','Freezes 2 stars every 2 turns.'],cacador:['Hunter','+20 damage if you have no shield.'],ilusao:['Illusion','Turns the arrows of 1 of your stars.'],casco:['Shell','Your hits deal 10 less.'],noite:['Night','Clears a marked row.'],regen:['Living stone','Heals 30 on each action.'],espantar:['Scare','If it hurts you, it places a cloud.'],tentaculo:['Tentacle','Pulls 1 of your cards every 2 turns.'],espinhos:['Spikes','Each of your hits deals 10 damage back.'],choque:['Shock','Pierces 30 of your shield.'],frenesi:['Frenzy','+10 damage every 2 actions.'],engolir:['Swallow','Eats your best star and heals.'],mare2:['Tide queen','Tide every 2 turns.'],sumico:['Vanish','Every 3 turns, takes only half damage.'],capacete:['Helmet','Ignores your 1st hit each turn.'],puxao:['Pull','Swaps 2 of your stars.'],fogo:['Fire','Burns a marked column.'],minguar:['Wane','Heals 30 per star it puts out.'],fases:['Two phases','At half HP, its moves change.']};
+const AB={teia:['Web','Traps 1 star when it attacks.'],laminas:['Twin blades','+10 damage every 2 actions.'],pocao:['Green potion','Heals 30 on each action.'],musgo:['Moss hide','Your hits deal 10 less.'],charada:['Riddle','Clears a marked row.'],fumaca:['Smoke','Every 3 turns, takes only half damage.'],escudao:['Golden shield','Ignores your 1st hit each turn.'],danca:['Blade dance','+20 damage if you have no shield.'],chifrada:['Electric ram','Pierces 30 of your shield.'],leque:['Fan','Turns the arrows of 1 of your stars.'],macaquice:['Monkey business','Steals 1 of your cards every 2 turns.'],valsa:['Waltz','Swaps 2 of your stars.'],oleo:['Fresh oil','+40 shield on each action.'],vaporq:['Hot steam','Each of your hits deals 10 damage back.'],gemeo:['One for the other','Comes back once with 30% health.'],colheita:['Harvest','Heals 30 per star it puts out.'],flora:['Flower\'s hunger','Mushrooms every 2 turns. Left one? She heals 120.'],farao:['Royal mirage','Hides its move every 2 turns. Ignores your 1st hit.'],tita:['Storm','2 bolts every 2 turns.'],colosso:['Right on time','The sky spins every 2 turns. On the 4th, hits 50% harder.'],devorador:['Devour','Every 2 turns, swallows 1 spot and gains +10 strength.'],lanterna:['Lantern','+40 shield on each action.'],ladra:['Thief','Steals 1 of your cards every 2 turns.'],garras:['Crown claws','Ignores your 1st hit each turn.'],tinta:['Ink','Clears a marked row.'],uivo:['Moon howl','+10 damage every 2 actions.'],martelo:['Hammer','Smashes a marked column.'],ima:['Magnet','Swaps 2 of your stars.'],bolaneve:['Snowball','Freezes 1 star when it attacks.'],chifre:['Horn','+20 damage if you have no shield.'],crista:['Fire crest','+10 damage every 2 actions.'],olhar:['Stone gaze','Every 2 turns, your best star turns to stone.'],ferrao:['Stinger','Hurt you? Lose 30 per turn. Shield cures.'],bafo:['Magma breath','Ember every 2 turns. Not used? 40 damage.'],renascer:['Rebirth','Comes back once with 30% HP.'],erupcao:['Eruption','Ember every 2 turns. Not used? 40 damage.'],gelado:['Icy claw','Freezes 1 star when it attacks.'],nevasca:['Blizzard','Freezes 2 stars every 2 turns.'],cacador:['Hunter','+20 damage if you have no shield.'],ilusao:['Illusion','Turns the arrows of 1 of your stars.'],casco:['Shell','Your hits deal 10 less.'],noite:['Night','Clears a marked row.'],regen:['Living stone','Heals 30 on each action.'],espantar:['Scare','If it hurts you, it places a cloud.'],tentaculo:['Tentacle','Pulls 1 of your cards every 2 turns.'],espinhos:['Spikes','Each of your hits deals 10 damage back.'],choque:['Shock','Pierces 30 of your shield.'],frenesi:['Frenzy','+10 damage every 2 actions.'],engolir:['Swallow','Eats your best star and heals.'],mare2:['Tide queen','Tide every 2 turns.'],sumico:['Vanish','Every 3 turns, takes only half damage.'],capacete:['Helmet','Ignores your 1st hit each turn.'],puxao:['Pull','Swaps 2 of your stars.'],fogo:['Fire','Burns a marked column.'],minguar:['Wane','Heals 30 per star it puts out.'],fases:['Two phases','At half HP, its moves change.']};
 
 /* ================= MUNDOS ================= */
 const W={
@@ -858,6 +873,7 @@ function playerTurn(){const e=C.e;C.turn++;estTurno();C.dealt=0;C.wk=-1;C.helm=e
   if(AE('nemes')&&C.turn%3===0){C.mask++;floatAt('foot','Mirage!','buf')}if(AE('engrena')&&C.turn%AE('engrena')===0){C.plays++;setTimeout(()=>floatAt('foot','Tick-tock: +1 play!','buf'),500)}
   drawCards((AE('engrena')&&C.turn%AE('engrena')===0?1:0)+Math.max(0,HAND()-C.hand.filter(c=>!isEst(c.k)).length)+(estOn('sirius')?1:0)+(C.turn===1?AE('oculos')+(MN()==='nova'?1:0)+(C.tut?0:TR('mao')+SB('draw')):0)+(C.turn%2===0&&AE('visor')?1:0)+(C.turn===2?AE('lupa'):0));
   if(e.ab==='tentaculo'&&C.turn%2===0&&C.hand.length>1){const x=C.hand.splice(rint(0,C.hand.length-1),1)[0];C.disc.push(x);note+=`It took your card ${name(x)}! `}
+  if(e.ab==='olhar'&&C.turn%2===0){const q=ALL9.filter(i=>isStar(i)&&!estCel(i)&&!C.board[i].frz&&C.board[i].c.k!=='ovo').sort((x,y)=>val(C.board[y].c)-val(C.board[x].c))[0];if(q!=null){C.board[q].frz=C.board[q].pd=1;C.flash=q;SFX.err();setTimeout(()=>floatAt('foe','Turned to stone!','buf'),250)}}
   C.msg=T?'':note||(C.turn===1&&R.floor===0&&R.w===1?'Pick a card.':'');C.busy=false;renderCombat();
   if(C.flash!=null){const cl=$('board').children[C.flash];if(cl)cl.classList.add('pulse');C.flash=null}
   if(T)tutEvent('turn');if(!C.tut){banner(C.turn===1?'Fight!':'Your turn!');tips()}}
@@ -871,7 +887,7 @@ function dica([ic,t]){dicaOff();const d=document.createElement('button');d.id='d
 function drawCards(n){let got=0;C.fresh=C.fresh||[];for(let k=0;k<n;k++){if(C.hand.length>=(C.estC&&C.estC.length?8:7))break;if(!C.draw.length){if(!C.disc.length)break;C.draw=shuffle(C.disc);C.disc=[]}C.hand.push(C.draw.pop());C.fresh.push(C.hand[C.hand.length-1].id);got++}if(got)SFX.draw()}
 const pat=e=>(e.phase2&&EN[e.k].p2)||EN[e.k].p;
 const intentOf=e=>pat(e)[e.pi%pat(e).length];
-const pw=(e,d)=>Math.round(Math.max(0,d+e.str+e.bonus)*(e.ab==='colosso'&&C&&C.turn%4===0?1.5:1)*vvForca());
+const pw=(e,d,z)=>Math.round(Math.max(0,d+e.str+e.bonus)*(e.ab==='colosso'&&C&&C.turn%4===0?1.5:1)*vvForca(z));
 const ruleOf=()=>C&&!C.tut&&R?W[R.w].rule:null;
 const RBOSS={cogu:'flora',mira:'farao',raio:'tita',giro:'colosso',vazio:'devorador'},RLAB={mare:'🌊 Tide',gelo:'❄ Ice',brasa:'🔥 Ember',grav:'⬇ Gravity',cogu:'🍄 Mushroom',mira:'🏜 Mirage',raio:'⚡ Bolt',giro:'⚙ Spin',vazio:'🌀 Void'};
 const ruleP=()=>RBOSS[ruleOf()]?(C.e.ab===RBOSS[ruleOf()]?2:3):ruleOf()==='mare'?(C.e.ab==='mare2'?2:3):ruleOf()==='gelo'?(C.e.ab==='nevasca'?2:3):ruleOf()==='brasa'?(C.e.ab==='erupcao'?2:3):2;
@@ -881,12 +897,12 @@ const atkBon=e=>e.ab==='cacador'&&C.blk===0?2:0;
 function actText(e,a){const z=a.z==='row'?'Row':a.z==='col'?'Column':'Spaces';
   switch(a.k){case'atk':return`Attacks ${dz(pw(e,a.d)+atkBon(e))}${a.n>1?'×'+a.n:''}`;
     case'charge':return`Heavy hit ${dz(pw(e,a.d))} · <u>deal ${dz(Math.max(0,a.brk-(C.dealt||0)))} to stop</u>`;
-    case'meteor':return`${a.n} meteors of ${dz(pw(e,a.d))}`;
-    case'zone':return a.eff==='erase'?`${z}: puts out stars`:a.eff==='burn'?`${z}: fire for ${dz(pw(e,a.d))}`:`${z}: bite for ${dz(pw(e,a.d))}`;
+    case'meteor':return`${a.n} meteors of ${dz(pw(e,a.d,1))}`;
+    case'zone':return a.eff==='erase'?`${z}: puts out stars`:a.eff==='burn'?`${z}: fire for ${dz(pw(e,a.d,1))}`:`${z}: bite for ${dz(pw(e,a.d,1))}`;
     case'def':return`Defends ${dz(a.b)}`;case'cloud':return`Clouds ${a.n} space${a.n>1?'s':''}`;case'erase':return`Puts out ${a.n} star${a.n>1?'s':''}`;case'gulp':return'Eats your best star';case'idle':return'Just watches';default:return`+${dz(a.s)} strength`}}
 function intentText(e){return e.stun?'Stunned! Loses its turn':intentOf(e).map(a=>actText(e,a)).join(' · ')}
 function incoming(){const e=C.e;if(e.stun)return 0;let t=0;const emp=Math.max(0,(C.tg||[]).filter(i=>!C.board[i]).length-(C.umb||0));
-  for(const a of intentOf(e)){if(a.k==='atk')t+=(pw(e,a.d)+atkBon(e))*a.n;else if(a.k==='charge'&&(C.dealt||0)<a.brk)t+=pw(e,a.d);else if(a.k==='meteor'||(a.k==='zone'&&a.eff!=='erase'))t+=pw(e,a.d)*emp}return t}
+  for(const a of intentOf(e)){if(a.k==='atk')t+=(pw(e,a.d)+atkBon(e))*a.n;else if(a.k==='charge'&&(C.dealt||0)<a.brk)t+=pw(e,a.d);else if(a.k==='meteor'||(a.k==='zone'&&a.eff!=='erase'))t+=pw(e,a.d,1)*emp}return t}
 let nb=function(j,d){const x=j%3,y=Math.floor(j/3),m={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[d],nx=x+m[0],ny=y+m[1];return nx<0||nx>2||ny<0||ny>2?-1:ny*3+nx};
 function chainOf(i,card){const arr=j=>j===i?arrows(card):arrows(C.board[j].c),seen=new Set([i]),q=[i],out=[];
   while(q.length){const j=q.shift();out.push(j);for(const d of arr(j)){const n=nb(j,d);if(n<0||seen.has(n))continue;const b=C.board[n];if(!b||b.k!=='star'||b.frz)continue;seen.add(n);q.push(n)}}return out}
@@ -894,14 +910,14 @@ function renderCombat(){if(!C)return;const e=C.e,r=ruleOf();renderTop();
   $('foename').textContent=e.n;$('foehp').style.width=(e.hp/e.mhp*100)+'%';$('foehpt').textContent=dz(e.hp)+' / '+dz(e.mhp);
   let rn=0;if(r)rn=ruleP()-(C.et%ruleP());
   $('foest').innerHTML=emj((C.mini?'<span class="mnb">Mini-boss</span>':'')+(e.blk?`<span>Shield ${dz(e.blk)}</span>`:'')+(e.str?`<span>Strength ${dz(e.str)}</span>`:'')+(e.poison?`<span>Corrosion ${dz(e.poison)}</span>`:'')+(e.chill?`<span class="rl">Chill ${dz(e.chill)}</span>`:'')+(e.ab?`<span class="ab">✦ ${AB[e.abn||e.ab][0]}</span>`:'')+(r?`<span class="rl">${RLAB[r]} ${rn===1?'now!':'in '+rn}</span>`:'')+(C.ghost?'<span class="ab">👻 half damage</span>':'')+(C.helm?'<span class="ab">⛑ helmet</span>':''));
-  const acts=intentOf(e),inc=incoming(),eb=Math.max(0,C.blk-(e.ab==='choque'?3:0)),danger=inc>0&&inc-eb>=R.hp&&!C.mask;
+  const acts=intentOf(e),inc=incoming(),eb=Math.max(0,C.blk-(e.ab==='choque'?3:0)),danger=inc>0&&inc-eb+(C.vn&&!C.blk?C.vn:0)>=R.hp&&!C.mask;
   if(C.hid&&!e.stun){$('intent').innerHTML=ico('w7','')+'<span>??? Mirage</span>';$('intent').classList.remove('danger')}else $('intent').innerHTML=ico(e.stun?'idle':acts[0].k,'')+`<span>${e.ab==='colosso'&&C.turn%4===0?'Right on time! ':''}${intentText(e)}${danger?' · danger!':inc>0&&eb>0?` · ${ico('shield','inl')}${dz(Math.min(eb,inc))}`:''}</span>`;if(!C.hid)$('intent').classList.toggle('danger',danger);
   const selC=C.sel>=0?C.hand[C.sel]:null,pv=selC&&C.pv>=0?chainOf(C.pv,selC):[],ta=C.ta,tideRow=r==='mare'&&rn===1?2-(C.tideN%3):-1;
   $('board').innerHTML=C.board.map((b,i)=>{let cls='cell',inner='';const ghost=selC&&i===C.pv;const s=ghost?{c:selC}:b&&b.k==='star'?b:null;
-    if(s){const d=CD[s.c.k];cls+=' st t-'+d.t+(ghost?' ghost':'')+(s.c.up?' up':'')+(s.frz?' frz':'')+(s.fire?' fire':'');inner=cbArt(s.c.k)+`<b class="vl">${short(s.c)}</b>`+arrows(s.c).split('').map(x=>`<i class="ar ${x}"></i>`).join('')}
+    if(s){const d=CD[s.c.k];cls+=' st t-'+d.t+(ghost?' ghost':'')+(s.c.up?' up':'')+(s.frz?' frz':'')+(s.frz&&s.pd?' pedra':'')+(s.fire?' fire':'');inner=cbArt(s.c.k)+`<b class="vl">${short(s.c)}</b>`+arrows(s.c).split('').map(x=>`<i class="ar ${x}"></i>`).join('')}
     else if(b){cls+=' cloud'+(b.vz?' vz':'');inner=ico(b.vz?'vazioc':'cloud','')+`<span class="life">${b.life}</span>`}
     if(selC&&!(b&&b.k==='cloud')&&!(T&&!T.free&&i!==C.pv)){cls+=' can';const n=chainOf(i,selC).length;if(n>1)inner+=`<span class="cb">×${n}</span>`;else if(!s)inner+='<span class="plus">+</span>';else if(!ghost)inner+='<span class="cb sw">swap</span>'}
-    if(ta&&C.tg.includes(i)){const eff=ta.k==='meteor'?'bite':ta.eff,st=b&&b.k==='star';cls+=' tg';const lab=st?(estCel(i)?'segura':CD[b.c.k].f==='mirror'?(eff==='erase'?'resiste':'devolve'):eff==='bite'?(CD[b.c.k].t==='def'?'segura':'quebra'):eff==='burn'?'queima':'apaga'):eff==='erase'?'':'-'+dz(pw(e,ta.d));if(lab)inner+=`<span class="tgb">${lab}</span>`}
+    if(ta&&C.tg.includes(i)){const eff=ta.k==='meteor'?'bite':ta.eff,st=b&&b.k==='star';cls+=' tg';const lab=st?(estCel(i)?'segura':CD[b.c.k].f==='mirror'?(eff==='erase'?'resiste':'devolve'):eff==='bite'?(CD[b.c.k].t==='def'?'segura':'quebra'):eff==='burn'?'queima':'apaga'):eff==='erase'?'':'-'+dz(pw(e,ta.d,1));if(lab)inner+=`<span class="tgb">${lab}</span>`}
     if(C.cg&&C.cg.includes(i)&&!b&&!ghost){cls+=' cgm';inner+=`<span class="cgi">${ico('cogumelo','')}</span>`}if(C.ry&&C.ry.includes(i)){cls+=' ray';inner+=`<span class="ryi">${ico('trovao','')}</span>`}
     if(Math.floor(i/3)===tideRow)cls+=' tide';
     if((i===C.wk||C.wkA)&&!(b&&b.k==='star'&&!ghost)){cls+=' wk';inner+=R.hero==='iris'?'<span class="wkb">✦ triple</span>':'<span class="wkb">✦ double</span>'}
@@ -914,7 +930,7 @@ function renderCombat(){if(!C)return;const e=C.e,r=ruleOf();renderTop();
   $('info').innerHTML=`<span>${msg||''}</span>`+(selC&&canRot(selC)?'<button id="rot" aria-label="Turn the arrows">↺ Turn</button>':'');
   $('phpf').style.width=Math.max(0,R.hp/MH()*100)+'%';$('phpt').textContent=dz(R.hp)+' / '+dz(MH());
   $('orb').innerHTML=C.plays>0?`<b>${C.plays}</b><small>play${C.plays>1?'s':''}</small>`:'<small>enemy</small><small>turn</small>';
-  $('pblk').innerHTML=C.blk?ico('shield','')+dz(C.blk):'';$('pstr').innerHTML=C.str?ico('str','')+dz(C.str):'';
+  $('pblk').innerHTML=C.blk?ico('shield','')+dz(C.blk):'';$('pstr').innerHTML=(C.str?ico('str','')+dz(C.str):'')+(C.vn?`<span class="vnn${C.blk?' ok':''}"><i></i>-${dz(C.vn)}</span>`:'');
   $('piles').textContent=`Deck ${C.draw.length} · Discard ${C.disc.length}`+(C.mask?` · Mask ${C.mask}`:'');
   renderPow();renderMood();if(T)tutApply();sizeBoard()}
 function sizeBoard(){const sc=$('s-combat');if(sc.hidden)return;const g=parseFloat(getComputedStyle(sc).rowGap)||6,o=['foe','info','hand','foot'].reduce((t,id)=>t+$(id).offsetHeight,0),bs=Math.floor(Math.max(140,Math.min(400,sc.clientWidth-(V2()?(R&&R.cs&&R.cs.length&&!R.tut?164:126):4),sc.clientHeight-o-g*4-8)));$('board').style.setProperty('--bs',bs+'px')}
@@ -938,6 +954,7 @@ function hitPlayer(d,o={}){if(!o.thorn&&C.mask>0&&d>0){C.mask--;floatAt('foot','
   if(d>0&&!o.thorn&&C.e.chill){const r=Math.min(d,C.e.chill);d-=r;C.e.chill=0;setTimeout(()=>floatAt('foot','Chill: -'+r,'blk'),120)}if(d>0&&!o.thorn&&AE('presa'))d=Math.round(d*(1-(15+AE('presa')*5)/100));if(d>0&&!o.thorn){const bq=LV2(AE('broquel'),R.hp*2<MH());if(bq)d=Math.max(0,d-bq);const so=AE('oculos_sol');if(so&&!C.sun){C.sun=1;d=Math.max(0,d-so)}}
   let x=d;const use=Math.max(0,C.blk-(o.pierce||0));if(use>0){const a=Math.min(use,x);C.blk-=a;x-=a;if(a&&x>0)SFX.parry(a)}
   if(x>0){C.hurt=1;R.hp=Math.max(0,R.hp-x);if(AE('bigode'))C.blk+=AE('bigode');if(R.hp<=0&&AE('manto')&&!C.ecl){C.ecl=1;R.hp=Math.round(MH()/2);setTimeout(()=>floatAt('foot','Eclipse! Back with '+R.hp+' HP','heal'),300)}if(R.hp<=0&&TR('fenix')&&!R.fx&&!C.tut){R.fx=1;R.hp=Math.round(MH()*.3);setTimeout(()=>{floatAt('foot','Second Chance! +'+R.hp+' HP','heal');banner('Second Chance!','win')},300)}if(R.hp<=0&&AE('asas')&&!C.rev){C.rev=1;R.hp=AE('asas');setTimeout(()=>floatAt('foot','Wings: +'+R.hp+' HP!','heal'),300)}floatAt('foot','-'+x+' HP','dmg');SFX.hurt();if(AE('rubi')&&!C.rub&&R.hp>0&&R.hp*2<MH()){C.rub=1;const q=AE('rubi');R.hp=Math.min(MH(),R.hp+q);setTimeout(()=>floatAt('foot','Ruby: +'+q+' HP','heal'),300)}const h=$('hurt');h.classList.add('on');setTimeout(()=>h.classList.remove('on'),60);shake($('board'));
+    if(!o.thorn&&C.e.ab==='ferrao'&&!C.vn&&R.hp>0){C.vn=3;setTimeout(()=>floatAt('foot','Poison!','psn'),420)}
     if(!o.thorn&&C.e.ab==='espantar'){const em=ALL9.filter(i=>!C.board[i]);if(em.length){C.board[pick(em)]={k:'cloud',life:2};SFX.cloud()}}}
   else{floatAt('foot','Blocked','blk');SFX.parry(d)}
   if(!o.thorn&&!C.tut&&AE('elmoobs')&&R.hp>0&&C.e.hp>0)hitEnemy(AE('elmoobs'),'acc')}
@@ -1035,7 +1052,8 @@ async function endPlay(){
   const r=await enemyTurn();if(r==='dead'){await winCombat();return}if(r==='lose'){await sleep(600);endRun(false);return}
   playerTurn()}
 async function enemyTurn(){const e=C.e;e.blk=0;C.hid=0;
-  for(const i of ALL9){const b=C.board[i];if(b&&b.k==='cloud'&&--b.life<=0)C.board[i]=null;else if(b&&b.frz)delete b.frz;else if(b&&b.fire){C.board[i]=null;floatAt('foot','Ember burned!','dmg');if(e.ab==='erupcao')hitPlayer(4)}}
+  for(const i of ALL9){const b=C.board[i];if(b&&b.k==='cloud'&&--b.life<=0)C.board[i]=null;else if(b&&b.frz){delete b.frz;delete b.pd}else if(b&&b.fire){C.board[i]=null;floatAt('foot','Ember burned!','dmg');if(e.ab==='erupcao')hitPlayer(4)}}
+  if(C.vn){if(C.blk>0){C.vn=0;floatAt('foot','Poison cured!','heal');SFX.heal()}else hitPlayer(C.vn,{thorn:1,vn:1})}
   renderCombat();await sleep(150);if(R.hp<=0)return'lose';if(e.hp<=0)return'dead';
   if(e.poison>0){C.dealt=(C.dealt||0)+e.poison;e.hp=Math.max(0,e.hp-e.poison);floatAt('foe','-'+e.poison,'psn');e.poison--;SFX.poison();renderCombat();await sleep(420);if(e.hp<=0)return'dead'}
   if(AE('palha')&&!C.tut&&!e.stun){C.pf=(C.pf||0)+1;if(C.pf%4===0){e.stun=1;floatAt('foe','Scared!','buf')}}if(e.stun){e.stun=0;shake($('foeart'));floatAt('foe','Stunned!','buf');renderCombat();await sleep(650)}
@@ -1046,9 +1064,9 @@ async function enemyTurn(){const e=C.e;e.blk=0;C.hid=0;
       else if(a.k==='charge'){if((C.dealt||0)>=a.brk){C.brk=1;floatAt('foe','Interrupted!','buf');SFX.win();if(HAS('pulseira')){e.stun=1;const pd=AE('pulseira');if(pd){e.hp=Math.max(0,e.hp-pd);setTimeout(()=>floatAt('foe','-'+pd,'dmg'),200)}setTimeout(()=>floatAt('foe','Stunned!','buf'),400)}renderCombat();await sleep(550);if(e.hp<=0)return'dead'}else if(vivo()){const r=await vvAtaca(e,a,1);if(r)return r}else{cls($('foeart'),'lunge',360);SFX.lunge();await sleep(200);hitPlayer(pw(e,a.d),{pierce:e.ab==='choque'?3:0});renderCombat();await sleep(380);if(R.hp<=0)return'lose';if(e.hp<=0)return'dead'}}
       else if(a.k==='meteor'||a.k==='zone'){const eff=a.k==='meteor'?'bite':a.eff;
         for(const i of C.tg||[]){if(vivo())await vvCai(i,eff);const b=C.board[i],cell=$('board').children[i];if(cell)cell.classList.add('pulse');SFX.zone(eff==='burn');
-          if(b&&b.k==='star'&&CD[b.c.k].f==='mirror'){if(eff==='erase'){floatAt('foot','Mirror held!','blk');SFX.block()}else{floatAt('foe','Mirror!','buf');SFX.crit();P.st.mirror=(P.st.mirror||0)+1;hitEnemy(2*pw(e,a.d),'mirror')}}
+          if(b&&b.k==='star'&&CD[b.c.k].f==='mirror'){if(eff==='erase'){floatAt('foot','Mirror held!','blk');SFX.block()}else{floatAt('foe','Mirror!','buf');SFX.crit();P.st.mirror=(P.st.mirror||0)+1;hitEnemy(2*pw(e,a.d,1),'mirror')}}
           else if(b&&b.k==='star'){if(estCel(i)||eff==='bite'&&CD[b.c.k].t==='def'){floatAt('foot','Held on!','blk');SFX.parry(9)}else{C.board[i]=null;SFX.erase();if(e.ab==='minguar'&&e.hp<e.mhp){e.hp=Math.min(e.mhp,e.hp+3);floatAt('foe','+3 HP','heal')}}}
-          else if(!b&&eff!=='erase'){if(C.umb>0){C.umb--;floatAt('foot','Umbrella!','blk');SFX.block()}else hitPlayer(pw(e,a.d),{zone:1})}
+          else if(!b&&eff!=='erase'){if(C.umb>0){C.umb--;floatAt('foot','Umbrella!','blk');SFX.block()}else hitPlayer(pw(e,a.d,1),{zone:1})}
           renderCombat();await sleep(300);if(R.hp<=0)return'lose';if(e.hp<=0)return'dead'}C.tg=[];C.ta=null}
       else if(a.k==='def'){if(vivo())vvPose('def');e.blk+=a.b;SFX.block(a.b);floatAt('foe','+'+a.b+' shield','blk')}
       else if(a.k==='cloud'){const cand=(C.tut?[8]:ALL9).filter(i=>!C.board[i]),al=shuffle(cand).slice(0,a.n);if(vivo())await vvLanca(al,'cloud');for(const i of al)C.board[i]={k:'cloud',life:2};if(cand.length)SFX.cloud()}
@@ -1185,10 +1203,10 @@ function showEvent(){R.evs=R.evs||[];let pool=EV.filter(e=>!R.evs.includes(e.t))
     else if(o.f==='swap'){picker('Give which card to the owl?',R.deck.map((c,i)=>i).filter(i=>!isEst(R.deck[i].k)),i=>{R.deck.splice(i,1);const c=cardChoices(1)[0];R.deck.push(c);SFX.buff();done(achCards([c],'New card!'))},'Back')}else pickFx(b,()=>done(o.f()),320)}}
 
 /* ================= MUNDO CONCLUÍDO / FIM ================= */
-function showClear(dust,drop){const w=R.w;R.done=(R.done||0)+1;if(R.mode==='i'){R.w=R.w%NW+1;if(R.w===1){R.loop=(R.loop||0)+1;setTimeout(()=>toast('Loop '+(R.loop+1)+': stronger enemies!'),700)}P.inf=Math.max(P.inf||0,R.done*10);saveP()}else R.w++;R.floor=0;R.map=genMap(R.cl||0);if(R.g){R.g=genGraph(R.cl||0);R.path=[];R.bon={}}else R.bon=genBon();R.bonDone=[];R.inBon=null;R.hp=Math.min(MH(),R.hp+Math.round(MH()/2));save();show('clear');setTheme(R.w);SFX.win();
+function showClear(dust,drop){const w=R.w;R.done=(R.done||0)+1;if(R.mode==='i'){R.w=R.w%NW+1;if(R.w===1){R.loop=(R.loop||0)+1;setTimeout(()=>toast('Loop '+(R.loop+1)+': stronger enemies!'),700)}P.inf=Math.max(P.inf||0,R.done*10);saveP()}else R.w++;R.floor=0;R.map=genMap(R.cl||0);if(R.g){R.g=genGraph(R.cl||0);R.path=[];R.bon={}}else R.bon=genBon();R.bonDone=[];R.inBon=null;R.hp=Math.min(MH(),R.hp+Math.round(MH()/2));save();MZK.fim='vitoria';show('clear');setTheme(R.w);SFX.win();
   $('s-clear').innerHTML=`<div class="evart" style="background:${W[w].night}">${ico('w'+w,'')}</div><h2>World ${w} saved!</h2><p>${ico('dust','inl')} +${dust} stardust</p>${dropBox(drop)}<p>The journey goes on in <b>World ${R.w} · ${W[R.w].n}</b>. ${W[R.w].d}</p><p>You recovered half your HP.</p><button class="big" id="clgo">Move on</button>`;
   $('clgo').onclick=()=>{SFX.click();showMap()};setTimeout(announce,500)}
-function endRun(won,dust,drop){const by=C&&C.e?C.e.n:null,foe=!won&&C&&C.e&&C.e.hp>0?{k:C.e.k,hp:C.e.hp,mhp:C.e.mhp}:null,f=won?GL():R.floor+1,mini=won&&R.st!=null&&R.st<3;if(R.mode==='i'){const tf=(R.done||0)*10+f-1;R.infRec=tf>(P.inf||0);P.inf=Math.max(P.inf||0,tf)}logRun(won,f,by);if(!won)P.best[R.w]=Math.max(P.best[R.w]||0,f);saveP();store.del('run');show('end');won?SFX.win():SFX.lose();
+function endRun(won,dust,drop){const by=C&&C.e?C.e.n:null,foe=!won&&C&&C.e&&C.e.hp>0?{k:C.e.k,hp:C.e.hp,mhp:C.e.mhp}:null,f=won?GL():R.floor+1,mini=won&&R.st!=null&&R.st<3;if(R.mode==='i'){const tf=(R.done||0)*10+f-1;R.infRec=tf>(P.inf||0);P.inf=Math.max(P.inf||0,tf)}logRun(won,f,by);if(!won)P.best[R.w]=Math.max(P.best[R.w]||0,f);saveP();store.del('run');MZK.fim=won?mini?'mapa':'vitoria':'derrota';show('end');won?SFX.win():SFX.lose();
   const fin=won&&R.w===NW,wpn=R.st!=null?WP(R.w):0,title=mini?'Mini-boss beaten!':won?(R.w===3?'The moon is back in the sky!':R.w===4?'The aurora is dancing again!':R.w===5?'The shooting stars are back!':`World ${R.w} saved!`):'Your sky went dark';
   const msg=mini?`<b>${EN[R.mk].n}</b> is down!<br><span class="wpp wpb">${[0,1,2].map(i=>`<i class="${wpn>i?'on':''}">★</i>`).join('')}</span><br>${wpn>=3?`The <b>lair of ${EN[W[R.w].boss].n}</b> is open!`:`${3-wpn} left to open the lair of ${EN[W[R.w].boss].n}.`}`:won?(R.w===3?'The Moonless King fell, and the stars shine again.'+(NW>3&&R.mode!=='j'?' But at the pole, the aurora is trapped in ice... <b>World 4</b> is unlocked!':''):R.w===4?'The Elder Mammoth woke from the spell, and the aurora dances in the sky again.'+(NW>4&&R.mode!=='j'?' But in the south, a volcano swallowed the shooting stars... <b>World 5</b> is unlocked!':''):R.w===5?'The Volcano Turtle calmed down, and shooting stars fill the sky again.':`You beat: ${EN[W[R.w].boss].n}!`):(foe?`<b>${dz(foe.hp)} HP</b> left to beat ${by}.</p><div class="bar endbar"><i style="width:${foe.hp/foe.mhp*100}%"></i><b>${dz(foe.hp)} / ${dz(foe.mhp)}</b></div><p>`:'')+'You <b>keep your dust</b>!';
   $('s-end').innerHTML=`<div class="evart${foe?' foe':''}">${foe&&ART[foe.k]?`<svg viewBox="0 0 120 120">${ART[foe.k]}</svg>`:ico(won?'sol':'eclipse','')}</div><h2>${title}</h2><p>${msg}</p>${dropBox(drop)}<div class="stats"><div><b>${R.mode==='i'?(R.done||0)*10+f-1:(R.mode==='j'?R.w+'-':'')+f}</b><span>${R.mode==='i'?(R.infRec?'new record!':'floors'):'floor'}</span></div><div><b>${R.kills}</b><span>win${R.kills===1?'':'s'}</span></div><div><b>${R.dust||0}</b><span>dust</span></div></div><button class="big" id="eagain">${mini?'Next map':'Play again'}</button><div class="btns"><button class="sec" id="ebag">Bag</button><button class="sec" id="emenu">Menu</button></div>`;
@@ -1204,7 +1222,7 @@ function picker(t,idx,onPick,cancel){const G=new Map();idx.forEach(i=>{const c=R
   $('mb').onclick=e=>{const el=e.target.closest('.cd');if(!el)return;const i=+el.dataset.i;SFX.click();if(onPick){closeModal();onPick(i)}else cardInfo(R.deck[i],deckView)}}
 function deckView(){if(R)picker('Your deck ('+R.deck.length+')',R.deck.map((c,i)=>i),null,'Close')}
 function cardInfo(c,back){openModal(name(c),`<div class="grid">${cardHTML(c,{big:true,ux:1})}</div>${c.up?'<p class="center">This card is <b>polished (+)</b> for this run.</p>':''}${LV(c)>1?`<p class="center">Level <b>${LV(c)}</b> (level it up in the Bag).</p>`:''}`,[{l:'Back',cls:'big',f:back||closeModal}])}
-const HELP=`<ol><li>Play <b>1 card</b> per turn. It becomes a star.</li><li><b>Arrows</b> fire the neighbor stars: that's a chain.</li><li><b>↺ Turn</b> rotates the arrows.</li><li><b>✦ double:</b> cards are worth 2× there.</li><li><b>Red:</b> danger! Cover it with a star.</li><li>Tap the <b>enemy</b> to see its ability.</li></ol><p class="muted">No sound on iPhone? Turn off silent mode.</p>`;
+const HELP=`<ol><li><b>Drag 1 card</b> per turn to the sky. It becomes a star.</li><li><b>Defense:</b> tap when the ring closes on your hero.</li><li><b>Arrows</b> fire the neighbor stars: that's a chain.</li><li><b>↺ Turn</b> rotates the arrows.</li><li><b>✦ double:</b> cards are worth 2× there.</li><li><b>Red:</b> danger! Cover it with a star.</li><li>Tap the <b>enemy</b> to see its ability.</li></ol><p class="muted">No sound on iPhone? Turn off silent mode.</p>`;
 const LGN={pt:'Português',en:'English'};
 function langModal(){openModal('Language','<p class="center lgg">'+ico('globo','')+'</p>',Object.keys(LGN).map(k=>({l:LGN[k],cls:k===LANG?'big':'sec',f:()=>{if(k===LANG){closeModal();return}store.set('lang',k);recarrega()}})))}
 function optModal(inRun){let cq=false;const b=[{l:'Sound: '+(AU.sfx?'on':'off'),f:function(){togSfx();this.textContent='Sound: '+(AU.sfx?'on':'off')}},{l:'Music: '+(AU.mus?'on':'off'),f:function(){togMus();this.textContent='Music: '+(AU.mus?'on':'off')}},{l:'How to play',f:()=>openModal('How to play',HELP,[{l:'Got it',cls:'big',f:closeModal}])},...(inRun?[]:[{l:ico('globo','inl')+' '+LGN[LANG],f:langModal}]),...(TESTE?[{l:'Test report',f:reportModal}]:[])];
@@ -2842,16 +2860,22 @@ function estModal(k){const lv=estLv(k),E=P.estE||(P.estE=[]),on=E.includes(k),pt
     [on?{l:'Remove from team',f:()=>{E.splice(E.indexOf(k),1);saveP();SFX.click();closeModal();renderBag()}}:E.length<2?{l:'Add to team',cls:'big',f:()=>poe()}:{l:'Swap for '+CD[E[1]].n,cls:'big',f:()=>poe(1)},...(!on&&E.length>1?[{l:'Swap for '+CD[E[0]].n,cls:'big',f:()=>poe(0)}]:[]),{l:'Close',f:closeModal}])}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#s-bag [data-est]');if(x){SFX.click();estModal(x.dataset.est)}});
 /* ================= COMBATE VIVO (pedido do dono, 28/12: "tá muito parado") =================
-   Só na DEV até ele aprovar (TESTE), com chave para comparar com o combate de antes (P.cvoff). Nada aqui muda regra ou número, menos a defesa na hora certa (VVD).
+   Aprovado em 28/12. Com "Reduzir Movimento" fica o combate de antes, sem defesa e com a força de antes (window.__vivo=0 faz o mesmo nos testes). Muda regra só na defesa (VVD) e na força dos golpes (VVF).
    1. tela viva: inimigo respira, herói e estrelas se mexem, cada mundo tem o seu ar; só transform/opacity em CSS, parado gasta ~0
    2. o herói entra na luta: pula de estrela em estrela enquanto elas disparam e fecha com um golpe (Grindstone: o personagem anda pelo caminho que você desenhou)
    3. o inimigo ataca com o corpo: salto, mergulho, rolada ou tiro, cada um do seu jeito
    4. defesa na hora certa: tocar quando o anel fecha corta o golpe (Super Mario RPG, Clair Obscur). Quem não toca leva o golpe normal, nunca pior
    5. impacto: tranco, clarão, barra que escorre, inimigo que vira estrelas */
-const vivo=()=>!!(TESTE||window.__vivo)&&!P.cvoff&&V2()&&!!C&&!RM()&&!$('s-combat').hidden;
+const vvLiga=()=>!!(window.__vivo??1)&&V2()&&!RM(),vivo=()=>vvLiga()&&!!C&&!$('s-combat').hidden;
 const VVD={bom:.75,perf:.5,jBom:330,jPerf:130,folga:70};/* parte do golpe que passa; janelas em ms antes do impacto; folga para o atraso do toque */
-/* quem defende bem ficava com o jogo fácil (robô, 40% perfeitas e 30% boas: Mundo 6 de 53% para 90%). Do Mundo 3 em diante o inimigo bate mais forte; nos dois primeiros não, porque ali a defesa ajuda quem está começando */
-const VVUP=[1,1,1,1.1,1.15,1.2,1.25,1.3,1.3,1.3,1.3],vvForca=()=>vivo()&&!C.tut&&R?VVUP[Math.min(10,R.w)]:1;
+/* força do inimigo por tipo de luta e mundo (medida com testes/defesa.js). Só cresce o golpe que dá para defender; casa marcada e meteoro (zn) crescem menos, porque ali a defesa é cobrir a casa */
+const VVF={/*        M1   M2   M3   M4   M5   M6   M7   M8   M9   M10 */
+ zn:   [1,1,1,1.1,1.15,1.2,1.25,1.3,1.3,1.3,1.3],
+ fight:[1,1,1.1,1.15,1.2,1.25,1.25,1.3,1.35,1.35,1.3],
+ elite:[1,1.1,1.1,1.2,1.25,1.3,1.3,1.3,1.4,1.4,1.3],
+ mini: [1,1.2,1.2,1.2,1.35,1.35,1.3,1.3,1.5,1.4,1.3],
+ boss: [1,2.4,2,1.5,1.8,1.6,1.6,1.4,1.55,1.5,1.35]};
+const vvForca=z=>(vivo()||window.__forca)&&C&&!C.tut&&R?VVF[z?'zn':C.mini?'mini':C.type][Math.min(10,R.w)]:1;
 const VVJ={voa:'corvo nuvem vaga morcego coruja fantasma vagalume gralha mariposa andorinha balao falcao pipa grifo arraia abutre joaninha olhinho satelite cometinha floco peixe baiacu aguaviva medusa lula polvo narval baleia enguia tubarao dragao dragaom fenix sombra serpente arauto devorador saturno buraco brasinha cristalz polvolatao minguante lampada quimera',
  pesa:'golem gigante urso ursolho mamute morsa rino tartaruga camelo crocodilo robo trem tita colosso vulcao rei rainha flora farao esfinge toco cavaleiro sentinela boneco ieti caracol jarro',
  gira:'meteorito tatu feno parafuso'},
@@ -2879,8 +2903,8 @@ const vvRisco=()=>vvImg('risco',44,44,p=>{for(let y=0;y<44;y++)for(let x=0;x<44;
 function vvAr(){let a=$('vvar');const w=R?R.w:0,on=vivo();if(!on){if(a)a.remove();return}if(a&&a.dataset.w===String(w))return;if(a)a.remove();a=document.createElement('div');a.id='vvar';a.dataset.w=w;a.className='ar'+((w-1)%10+1);const r=vRnd(w*131+7);let h='';for(let i=0;i<14;i++)h+=`<i style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;--d:${(5+r()*6).toFixed(1)}s;--t:-${(r()*11).toFixed(1)}s;--s:${r()>.65?6:3}px;--x:${Math.round(r()*60-30)}px;--o:${(.45+r()*.5).toFixed(2)}"></i>`;a.innerHTML=h;$('s-combat').prepend(a)}
 const VVP={c:null,m:{}};
 /* luta nova: nada da anterior fica pela metade (pulo, anel, corrente acelerada) */
-function vvZera(){VH.c=C;SPD=P&&P.spd?2:1;if(VH.a)VH.a.cancel();if(VE.a)VE.a.cancel();Object.assign(VH,{x:0,y:0,s:1,fora:0,vai:0,bateu:0,a:null,semPlaca:0,id:VH.id+1});Object.assign(VE,{fora:0,on:0,toque:0,q:0,a:null,f:''});const h=$('vhero');if(h){h.style.zIndex='';h.classList.remove('voa')}$('foe').classList.remove('ataca','semdie');$('foeart').style.visibility=$('foeart').style.transformOrigin='';$('s-combat').classList.remove('escuro');vmTira();VM.solta=0;for(const k of['vvdef','vvcon','vvcorte']){const d=$(k);if(d)d.remove()}}
-{const o=renderCombat;renderCombat=function(){if(VH.c!==C)vvZera();o.apply(this,arguments);const on=vivo(),s=$('s-combat');s.classList.toggle('vv',on);vvAr();if(TESTE)vvBt();if(!on)return;
+function vvZera(){VH.c=C;SPD=P&&P.spd?2:1;if(VH.a)VH.a.cancel();if(VE.a)VE.a.cancel();Object.assign(VH,{x:0,y:0,s:1,fora:0,vai:0,bateu:0,a:null,semPlaca:0,id:VH.id+1});Object.assign(VE,{fora:0,on:0,toque:0,q:0,a:null,f:'',aula:0,trava:0});const h=$('vhero');if(h){h.style.zIndex='';h.classList.remove('voa')}$('foe').classList.remove('ataca','semdie');$('foeart').style.visibility=$('foeart').style.transformOrigin='';$('s-combat').classList.remove('escuro');vmTira();VM.solta=0;for(const k of['vvdef','vvcon','vvcorte']){const d=$(k);if(d)d.remove()}}
+{const o=renderCombat;renderCombat=function(){if(VH.c!==C)vvZera();o.apply(this,arguments);const on=vivo(),s=$('s-combat');s.classList.toggle('vv',on);vvAr();if(!on)return;
   vvMus();const f=$('foeart'),j=VVJ.de[C.e.k]||'mola';if(f.dataset.j!==j)f.dataset.j=j;f.classList.toggle('foge',C.e.hp*4<C.e.mhp);$('foe').classList.toggle('morto',C.e.hp<=0);
   /* barra que escorre: o pedaço perdido fica claro um instante */
   for(const [id,v] of [['foehp',C.e.hp/C.e.mhp],['phpf',R.hp/MH()]]){const b=$(id),p=b&&b.parentNode;if(!p)continue;let g=p.querySelector('.vvg');if(!g){g=document.createElement('i');g.className='vvg';p.insertBefore(g,b);g.style.width=Math.max(0,v*100)+'%'}else{const w=Math.max(0,v*100)+'%';if(g.style.width!==w){g.style.transition=parseFloat(w)>parseFloat(g.style.width)?'none':'';g.style.width=w}}}
@@ -2918,21 +2942,25 @@ const vvRitmo=k=>{SPD=(P&&P.spd?2:1)*(1+Math.min(7,k)*.1)};
 {const o=chainBonus;chainBonus=async function(n){vvRitmo(0);if(VH.vai&&vivo()){VH.vai=0;const mata=C.e.hp<=0;if(!VH.bateu&&(C.pd||0)>0&&(n>=3||mata)&&R.hp>0){const b=vvBote(n);if(mata){await b;await sleep(60)}else b.then(()=>vvCasa(320))}else vvCasa(VH.bateu?340:280)}return o.apply(this,arguments)}}
 
 /* ---------- 3 e 4. o inimigo ataca, e dá para defender ---------- */
-const VE={fora:0,on:0,t:0,toque:0,ok:0};
+const VE={fora:0,on:0,t:0,toque:0,ok:0,aula:0,trava:0};
 /* o anel fecha no herói; devolve quando o golpe chega */
-function vvDefAbre(ms){VE.on=0;if(C.tut||C.mask>0)return;const h=$('vhero'),s=$('s-combat');if(!h)return;let d=$('vvdef');if(!d){d=document.createElement('div');d.id='vvdef';d.innerHTML='<i></i><b></b>';s.appendChild(d)}const w=Math.round(h.offsetWidth*.92);d.style.cssText=`left:${h.offsetLeft+h.offsetWidth/2}px;top:${h.offsetTop+h.offsetHeight*.52}px;--w:${w}px`;d.className='on';d.children[0].style.backgroundImage=`url(${vvAnel('a','#ffffff','#0b0d1f')})`;d.children[1].style.backgroundImage=`url(${vvAnel('b','#ffd84d','#0b0d1f',15,3)})`;
+function vvDefAbre(ms){VE.on=0;if(C.mask>0)return;const h=$('vhero'),s=$('s-combat');if(!h)return;let d=$('vvdef');if(!d){d=document.createElement('div');d.id='vvdef';d.innerHTML='<i></i><b></b>';s.appendChild(d)}const w=Math.round(h.offsetWidth*.92);d.style.cssText=`left:${h.offsetLeft+h.offsetWidth/2}px;top:${h.offsetTop+h.offsetHeight*.52}px;--w:${w}px`;d.className='on';d.children[0].style.backgroundImage=`url(${vvAnel('a','#ffffff','#0b0d1f')})`;d.children[1].style.backgroundImage=`url(${vvAnel('b','#ffd84d','#0b0d1f',15,3)})`;
   d.getAnimations({subtree:true}).forEach(a=>a.cancel());d.children[1].animate([{transform:'translate(-50%,-50%) scale(2.5)',opacity:0},{transform:'translate(-50%,-50%) scale(2.3)',opacity:1,offset:.12},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:ms,easing:'linear',fill:'forwards'});VE.on=1;VE.t=performance.now()+ms;VE.toque=0}
-document.addEventListener('pointerdown',e=>{if(!VE.on||VE.toque||e.target.closest&&e.target.closest('#top,#modal,#devb,#devp,.spd'))return;VE.toque=performance.now();const f=VE.t-VE.toque,d=$('vvdef');if(!d)return;const q=f<=VVD.jPerf?2:f<=VVD.jBom?1:0;d.classList.add(q>1?'perf':q?'bom':'cedo');vvA(d,[{transform:'scale(1)'},{transform:q?'scale(1.25)':'scale(.9)',offset:.4},{transform:'scale(1)'}],160);if(!q)SFX.err()},true);
+document.addEventListener('pointerdown',e=>{if(!VE.on||VE.toque||e.target.closest&&e.target.closest('#top,#modal,#devb,#devp,.spd'))return;if(VE.aula){/* na aula só vale na hora certa: o anel espera por ele */if(!VE.trava&&VE.t-performance.now()>VVD.jPerf){const h=$('chint');h.textContent='Easy! Wait for the ring to close.';h.hidden=false;return}VE.t=performance.now()}VE.toque=performance.now();const f=VE.t-VE.toque,d=$('vvdef');if(!d)return;const q=f<=VVD.jPerf?2:f<=VVD.jBom?1:0;d.classList.add(q>1?'perf':q?'bom':'cedo');vvA(d,[{transform:'scale(1)'},{transform:q?'scale(1.25)':'scale(.9)',offset:.4},{transform:'scale(1)'}],160);if(!q)SFX.err()},true);
 /* 0 = não defendeu, 1 = defendeu, 2 = perfeito */
 function vvDefFim(){if(!VE.on)return 0;VE.on=0;const f=VE.toque?VE.t-VE.toque:9999,q=!VE.toque?0:f<=VVD.jPerf?2:f<=VVD.jBom?1:0;const d=$('vvdef');if(d)setTimeout(()=>{if(!VE.on)d.className=''},140);P.st.def=(P.st.def||0)+(q?1:0);return window.__defTeste!=null?window.__defTeste:q}
-/* aprende uma vez: nas 3 primeiras defesas o golpe vem mais devagar */
+/* aula: o golpe vem bem devagar e para no instante certo até o jogador tocar (ninguém erra a primeira) */
+async function vvTrava(ms){const c=C,d=$('vvdef');await vvEspera(ms-50);if(VE.toque)return;VE.trava=1;const A=[VE.a,...(d?d.getAnimations({subtree:true}):[])].filter(Boolean);A.forEach(a=>a.pause());if(d)d.classList.add('trava');tutDiz('👆',`<b>Now!</b> ${TOUCH?'Tap':'Click'}!`);
+  await new Promise(r=>{const g=()=>c!==C?0:VE.toque?r():setTimeout(g,30);g()});VE.trava=0;if(d)d.classList.remove('trava');A.forEach(a=>{if(a.playState==='paused')a.play()})}
+/* aprende uma vez: nas 3 primeiras defesas o golpe vem mais devagar; na fase 2 do chefe, mais rápido */
 const vvNovo=()=>(P.st.def||0)<3;
-async function vvAtaca(e,a,forte){const k=C.e.k,jeito=VVA.de[k]||'salto',N=forte?1:a.n,f=$('foeart'),h=$('vhero'),lento=(vvNovo()?1.45:1)*(SPD>1?.72:1);
-  if(VH.fora)vvCasa(200);if(vvNovo()&&!C.tut&&!C.mask&&!store.get('tips',{}).defesa){const t=store.get('tips',{});t.defesa=1;store.set('tips',t);dica(['🛡️','<b>Tap</b> when the ring closes!'])}
+async function vvAtaca(e,a,forte){const c=C,k=C.e.k,jeito=VVA.de[k]||'salto',N=forte?1:a.n,f=$('foeart'),h=$('vhero'),aula=T&&!T.free?(T.def?1:2):0,lento=(vvNovo()?1.45:e.phase2?.86:1)*(SPD>1?.72:1);
+  if(VH.fora)vvCasa(200);if(!P.st.def&&!C.tut&&!C.mask){const t=store.get('tips',{});if((t.defesa||0)<3){t.defesa=(t.defesa||0)+1;store.set('tips',t);dica(['🛡️','<b>Tap</b> when the ring closes!'])}}
+  if(aula&&!(T.def>1)){const tq=TOUCH?'Tap':'Click';tutDiz('🛡️',aula>1?`He is about to attack! <b>${tq}</b> when the ring closes.`:`Again: <b>${tq.toLowerCase()}</b> when the ring closes!`);await sleep(aula>1?1100:500);if(c!==C)return}
   $('foe').classList.add('ataca');VE.fora=1;let r='';
-  for(let n=0;n<N;n++){const ms=Math.round((forte?860:n?360:520)*lento),[fx,fy,fw,fh]=vvMeio2(f),hr=h.getBoundingClientRect(),hx=hr.left+hr.width/2,hy=hr.top+hr.height*.5,dx=hx-fx,dy=hy-fy;
-    vvDefAbre(ms);if(!n||jeito==='tiro')SFX.lunge();vvGolpe(f,forte?'forte':jeito,dx,dy,ms,n);if(jeito==='tiro'&&!forte)vvTiro(fx+fw*.2,fy+fh*.1,hx,hy,ms);
-    await vvEspera(ms+VVD.folga);const q=vvDefFim();let d=forte?pw(e,a.d):pw(e,a.d)+atkBon(e);const d0=d;if(q)d=Math.max(0,Math.round(d*(q>1?VVD.perf:VVD.bom)));
+  for(let n=0;n<N;n++){const ms=aula>1?1500:Math.round((forte?860:n?360:520)*lento),[fx,fy,fw,fh]=vvMeio2(f),hr=h.getBoundingClientRect(),hx=hr.left+hr.width/2,hy=hr.top+hr.height*.5,dx=hx-fx,dy=hy-fy;
+    VE.aula=aula>1?1:0;vvDefAbre(ms);if(!n||jeito==='tiro')SFX.lunge();vvGolpe(f,forte?'forte':jeito,dx,dy,ms,n);if(jeito==='tiro'&&!forte)vvTiro(fx+fw*.2,fy+fh*.1,hx,hy,ms);
+    if(aula>1)await vvTrava(ms);else await vvEspera(ms+VVD.folga);const q=vvDefFim();VE.aula=0;if(aula&&q&&T)T.def=aula>1?1:2;if(aula)$('coach').hidden=true;let d=forte?pw(e,a.d):pw(e,a.d)+atkBon(e);const d0=d;if(q)d=Math.max(0,Math.round(d*(q>1?VVD.perf:VVD.bom)));
     const hp0=R.hp;VE.q=q;hitPlayer(d,{pierce:e.ab==='choque'?3:0});if(q>1){h.classList.remove('hurt');$('hurt').classList.remove('on');$('board').classList.remove('shake')}vvAparou(q,d0,hx,hy,forte);renderCombat();if(!q&&R.hp<hp0){vvPo(hx,hy,8,'#ff8a7a','#ffffff',1.4);if((hp0-R.hp)*6>MH()||forte)cls($('s-combat'),'vquake',300)}
     if(R.hp<=0){r='lose';break}if(e.hp<=0){r='dead';break}await sleep(q>1?120:n<N-1?60:90)}
   VE.q=0;vvVolta(f);await sleep(r?60:170);$('foe').classList.remove('ataca');VE.fora=0;return r}
@@ -2973,8 +3001,8 @@ function vvGrito(t,k){const h=$('vhero'),d=document.createElement('b');d.classNa
 async function vvCai(i,eff){const c=$('board').children[i];if(!c)return;const[x,y]=vvMeio(c),w=eff==='burn'?5:eff==='erase'?10:(R.w-1)%10+1,[c1,c2]=VVC[w],ms=220;vvVoa(vvBala(w),x+150,y-330,x,y,ms/SPD,{z:45,arco:0,c1,c2,gira:w===8?0:540});await sleep(ms);boom(x,y,c1,c2,14);cls($('s-combat'),'vquake',200)}
 
 /* música da luta: reta final (inimigo com 1/4 da vida, ou chefe na fase 2) toca um tom acima e mais rápida, como no fim do round do Street Fighter II; golpe forte abafa a música um instante */
-function vvMus(){try{const n=MZK.n,c=AU.ctx;if(!n||!c||MZK.k==='ceu')return;const f=C.e.hp>0&&(C.e.hp*4<C.e.mhp||C.e.phase2)?1.06:1;if(MZK.vf===f&&MZK.vn===n||f===1&&MZK.vn!==n)return;MZK.vf=f;MZK.vn=n;const b=Math.pow(2,([0,0,-2,-3,1,2][MZK.w]||0)/12),p=n.playbackRate,t=c.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(b*f,t+.7)}catch(e){}}
-function vvAbafa(ms=260){try{const g=MZK.g,c=AU.ctx;if(!g||!c||MZK.k==='ceu')return;const t=c.currentTime,a=g.gain;a.cancelScheduledValues(t);a.setValueAtTime(MZK.v*.25,t);a.setValueAtTime(MZK.v*.25,t+ms/1000*.5);a.linearRampToValueAtTime(MZK.v,t+ms/1000+.25)}catch(e){}}
+function vvMus(){try{const n=MZK.n,c=AU.ctx;if(!n||!c||!musLuta(MZK.k))return;const f=C.e.hp>0&&(C.e.hp*4<C.e.mhp||C.e.phase2)?1.06:1;if(MZK.vf===f&&MZK.vn===n||f===1&&MZK.vn!==n)return;MZK.vf=f;MZK.vn=n;const b=MZK.r,p=n.playbackRate,t=c.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(b*f,t+.7)}catch(e){}}
+function vvAbafa(ms=260){try{const g=MZK.g,c=AU.ctx;if(!g||!c||!musLuta(MZK.k))return;const t=c.currentTime,a=g.gain;a.cancelScheduledValues(t);a.setValueAtTime(MZK.v*.25,t);a.setValueAtTime(MZK.v*.25,t+ms/1000*.5);a.linearRampToValueAtTime(MZK.v,t+ms/1000+.25)}catch(e){}}
 
 /* ---------- 5. impacto ---------- */
 /* tranco: congela um instante torto, depois treme e volta. Só quem apanhou para (Sakuna; Smash) */
@@ -3007,19 +3035,19 @@ const VPOW='bento juca jaci rex pulo tuba truque'.split(' ');
    No celular eram 3 toques por carta (escolher, mostrar, confirmar); agora é um gesto (Hearthstone, Marvel Snap). Os toques continuam valendo.
    A carta vira estrela em cima da casa, com a corrente já ligada; soltar fora devolve para a mão (no Slay the Spire de celular reclamam de jogar carta sem querer) */
 const VM={id:null,i:0,x:0,y:0,lx:0,on:0,el:null,solta:0,fim:0,t:0};
-const vmPode=()=>vivo()&&!C.busy&&C.plays>0&&!CHG&&!TOUR&&!TRG.on&&(!T||T.free)&&$('modal').hidden;
+const vmPode=()=>vivo()&&!C.busy&&C.plays>0&&!CHG&&!TOUR&&!TRG.on&&(!T||T.free||!!tutArr())&&$('modal').hidden;
 function vmPega(e){const h=$('hand'),el=h.children[VM.i];if(!el||!C.hand[VM.i]){VM.id=null;return}try{h.setPointerCapture(e.pointerId)}catch(x){}
   const g=el.cloneNode(true);g.classList.remove('sel','drawn');g.classList.add('vvmao');g.style.cssText+=`;width:${el.offsetWidth}px;height:${el.offsetHeight}px;margin:0`;VM.w=el.offsetWidth;VM.h=el.offsetHeight;VM.sobe=e.pointerType==='mouse'?0:VM.h*.5;
-  fxLayer().appendChild(g);VM.el=g;VM.on=1;VM.lx=e.clientX;C.sel=VM.i;C.pv=-1;C.touch=false;dicaOff();$('s-combat').classList.add('leva');SFX.click();renderCombat()}
-function vmCasa(x,y){const n=$('board').children;let m=-1,q=1e9;for(const i of ALL9){const c=n[i];if(!c)continue;const r=c.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)/r.width*(i===C.pv?.8:1);if(d<q){q=d;m=i}}const b=m<0?null:C.board[m];return q>.72||b&&b.k==='cloud'?-1:m}
+  fxLayer().appendChild(g);VM.el=g;VM.on=1;VM.lx=e.clientX;C.sel=VM.i;C.pv=-1;C.touch=false;dicaOff();$('s-combat').classList.add('leva');SFX.click();renderCombat();if(tutArr()){document.body.classList.add('puxa');tutApply()}}
+function vmCasa(x,y){const n=$('board').children;let m=-1,q=1e9;for(const i of ALL9){const c=n[i];if(!c)continue;const r=c.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)/r.width*(i===C.pv?.8:1);if(d<q){q=d;m=i}}const b=m<0?null:C.board[m],a=tutArr();if(a)return m===a[1]&&q<1.1?m:-1;return q>.72||b&&b.k==='cloud'?-1:m}
 function vmLeva(e){const x=e.clientX,y=e.clientY-VM.sobe,g=VM.el,dx=x-VM.lx;VM.lx=x;g.style.translate=`${(x-VM.w/2).toFixed(1)}px ${(y-VM.h/2).toFixed(1)}px`;g.style.rotate=Math.max(-18,Math.min(18,dx*2))+'deg';clearTimeout(VM.t);VM.t=setTimeout(()=>{if(VM.el)VM.el.style.rotate='0deg'},70);
-  const i=vmCasa(x,y);if(i===C.pv)return;C.pv=i;g.classList.toggle('sobre',i>=0);renderCombat();if(i<0)return;const n=chainOf(i,C.hand[C.sel]).length,c=$('board').children[i];tone(520+Math.min(8,n)*110,.06,{v:.05});if(navigator.vibrate)navigator.vibrate(6);vvA(c,[{scale:'.7'},{scale:'1.14',offset:.6},{scale:'1'}],150);
+  const i=vmCasa(x,y);if(i===C.pv)return;C.pv=i;g.classList.toggle('sobre',i>=0);renderCombat();if(tutArr())tutApply();if(i<0)return;const n=chainOf(i,C.hand[C.sel]).length,c=$('board').children[i];tone(520+Math.min(8,n)*110,.06,{v:.05});if(navigator.vibrate)navigator.vibrate(6);vvA(c,[{scale:'.7'},{scale:'1.14',offset:.6},{scale:'1'}],150);
   if(n>=3&&!C.e.stun)vvA($('foeart'),[{transform:'none'},{transform:'translate(-6px,-3px) scale(.93,1.06)',offset:.4},{transform:'none'}],300)}
-function vmTira(){clearTimeout(VM.t);if(VM.el)VM.el.remove();VM.el=null;VM.id=null;VM.on=0;$('s-combat').classList.remove('leva')}
+function vmTira(){clearTimeout(VM.t);if(VM.el)VM.el.remove();VM.el=null;VM.id=null;VM.on=0;$('s-combat').classList.remove('leva');document.body.classList.remove('puxa')}
 /* devolve a carta para a mão */
-function vmVolta(){const g=VM.el,i=VM.i;if(C&&C.sel===i){C.sel=-1;C.pv=-1}VM.el=null;vmTira();if(!g)return;if(!C||$('s-combat').hidden){g.remove();return}renderCombat();const c=$('hand').children[i];if(!c){g.remove();return}const r=c.getBoundingClientRect();c.style.visibility='hidden';g.classList.remove('sobre');g.style.rotate='0deg';const de=g.style.translate;SFX.click();
+function vmVolta(){const g=VM.el,i=VM.i;if(C&&C.sel===i){C.sel=-1;C.pv=-1}VM.el=null;vmTira();if(!g)return;if(!C||$('s-combat').hidden){g.remove();return}renderCombat();if(tutArr())tutApply();const c=$('hand').children[i];if(!c){g.remove();return}const r=c.getBoundingClientRect();c.style.visibility='hidden';g.classList.remove('sobre');g.style.rotate='0deg';const de=g.style.translate;SFX.click();
   g.animate([{translate:de},{translate:`${r.left}px ${r.top}px`}],{duration:150,easing:'ease-out',fill:'forwards'}).onfinish=()=>{g.remove();c.style.visibility='';vvA(c,[{scale:'1.08 .92'},{scale:'1'}],120)}}
-$('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('.cd');if(!el||VM.id!=null||!vmPode())return;VM.id=e.pointerId;VM.i=+el.dataset.i;VM.x=e.clientX;VM.y=e.clientY;VM.on=0});
+$('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('.cd'),a=tutArr();if(!el||VM.id!=null||!vmPode()||a&&+el.dataset.i!==cidx(a[0])())return;VM.id=e.pointerId;VM.i=+el.dataset.i;VM.x=e.clientX;VM.y=e.clientY;VM.on=0});
 document.addEventListener('pointermove',e=>{if(e.pointerId!==VM.id)return;if(!vmPode()){VM.on?vmVolta():vmTira();return}if(!VM.on){if(Math.hypot(e.clientX-VM.x,e.clientY-VM.y)<10)return;vmPega(e);if(!VM.on)return}vmLeva(e)});
 document.addEventListener('pointerup',e=>{if(e.pointerId!==VM.id)return;if(!VM.on){vmTira();return}VM.fim=performance.now();if(!vmPode()||C.pv<0||!C.hand[VM.i]){vmVolta();return}const i=C.pv,h=VM.i;P.st.arr=(P.st.arr||0)+1;VM.solta=1;vmTira();place(h,i)});
 document.addEventListener('pointercancel',e=>{if(e.pointerId===VM.id)VM.on?vmVolta():vmTira()});
@@ -3027,8 +3055,6 @@ $('hand').addEventListener('click',e=>{if(performance.now()-VM.fim<80)e.stopImme
 /* solta em cima da casa: a carta já está lá, não precisa voar da mão */
 {const o=flyCard;flyCard=function(a){if(!VM.solta)return o.apply(this,arguments);VM.solta=0;if(a)a.style.visibility='hidden';return Promise.resolve()}}
 {const o=tips;tips=function(k){if(!k&&vivo()&&!C.tut&&!P.st.arr){const t=store.get('tips',{});if(!t.arrasta){t.arrasta=1;store.set('tips',t);dica(['🃏','<b>Drag</b> the card to the sky!']);return}}return o.apply(this,arguments)}}
-/* DEV: trocar entre o combate novo e o de antes no meio da luta */
-function vvBt(){let b=$('vvbt');if(!b){b=document.createElement('button');b.id='vvbt';b.className='spd';b.onclick=e=>{e.stopPropagation();if(C&&C.busy)return;P.cvoff=!P.cvoff;saveP();renderCombat();toast(P.cvoff?'Old combat':'New combat')};$('foe').appendChild(b)}b.textContent=P.cvoff?'old':'new';b.classList.toggle('on',!P.cvoff)}
 /* ================= SITE DE JOGOS (Playgama): window.SITE só existe na versão do site (src/site/inicio.js) ================= */
 const SITE=window.SITE||null;
 function recarrega(){const go=()=>location.reload();if(SITE)SITE.flush().then(go,go);else go()}
@@ -3062,7 +3088,23 @@ const tcard=k=>()=>{const i=C.hand.findIndex(c=>c.k===k);return i<0?[]:[$('hand'
 const tcell=(...n)=>()=>n.map(i=>$('board').children[i]);
 const tsel=(...q)=>()=>q.map(x=>document.querySelector(x));
 const cidx=k=>()=>C.hand.findIndex(c=>c.k===k);
-function tutSteps(){const tap=TOUCH?'Tap':'Click';return[
+function tutSteps(){const tap=TOUCH?'Tap':'Click';if(vvLiga())return[
+ {ic:'👋',t:'Bring the <b>Scarecrow</b> to zero HP to win!',tg:tsel('#foe'),btn:'Let\'s go!'},
+ {ic:'💬',t:'The bubble shows the hit it <b>will deal</b>.',tg:tsel('#intent'),btn:1},
+ {ic:'✨',t:'<b>Drag</b> the <b>Spark</b> to the middle of the sky.',...tarr('faisca',4),wait:'turn'},
+ {ic:'💥',t:'Nice block! And the card became a <b>star</b>.',tg:tcell(4),btn:1,board:1,yay:1},
+ {ic:'🛡️',t:'Drag the <b>Veil</b> <b>below</b> it. Its arrow points <b>↑</b>.',...tarr('veu',7),wait:'turn'},
+ {ic:'🎉',t:'<b>COMBO!</b> The arrow made the Spark <b>hit again</b>!',tg:tcell(7,4),btn:1,board:1,yay:1},
+ {ic:'↔️',t:'Drag the <b>Twin Star</b>: <b>×2</b> = 2 stars fire.',...tarr('gemea',3),wait:'turn'},
+ {ic:'🌟',t:'Drag the <b>Constellation</b>: here it gives <b>×4</b>!',...tarr('conste',6),wait:'turn'},
+ {ic:'🤩',t:'<b>SUPER COMBO!</b> More stars, more power.',tg:tcell(6,3,7,4),btn:1,board:1,yay:1},
+ {ic:'☄️',t:`${tap} the <b>Shooting Star</b>.`,tg:tcard('cadente'),allow:['card',cidx('cadente')],wait:'select',hand:1},
+ {ic:'🔄',t:`${tap} <b>↺ Turn</b> to rotate the arrow.`,tg:tsel('#rot'),allow:['rot'],wait:'rotate',below:1,pv:5,hand:1},
+ {ic:'⬇️',t:'<b>Drag:</b> now it hits the Spark!',...tarr('cadente',5),wait:'turn',pv:5},
+ {ic:'☝️',t:'Now <b>drag</b> across 3 stars and let go!',tg:()=>ALL9.filter(isStar).map(i=>$('board').children[i]),allow:['trace'],wait:'trace',board:1},
+ {ic:'🌌',t:'<b>Constellation!</b> And you got +1 play.',tg:tsel('#foe'),btn:1,yay:1},
+ {ic:'🏆',t:'You\'ve got it! Now it\'s up to you.',btn:'Let\'s go!',free:1,yay:1}
+];return[
  {ic:'👋',t:'Bring the <b>Scarecrow</b> to zero HP to win!',tg:tsel('#foe'),btn:'Let\'s go!'},
  {ic:'💬',t:'The bubble shows the hit it <b>will deal</b>.',tg:tsel('#intent'),btn:1},
  {ic:'✨',t:`${tap} the <b>Spark</b>.`,tg:tcard('faisca'),allow:['card',cidx('faisca')],wait:'select',hand:1},
@@ -3086,7 +3128,15 @@ function tutSteps(){const tap=TOUCH?'Tap':'Click';return[
 /* ---------- ESTREIA: a primeira fase da vida, sem menu e sem texto antes ----------
    Três cartas em sequência (sem vez do inimigo) e o desenho com o dedo, que sempre vence. Depois: baú, escolha do tutorial e menu. */
 const evt=(n,d)=>{if(window.SITE)SITE.ev(n,d||{})};
-function estSteps(){const tap=TOUCH?'Tap':'Click';return[
+/* passo de arrastar: arr:[carta, casa]. Tocar na carta e depois na casa também vale */
+const tutArr=()=>{const s=T&&!T.free&&T.steps[T.i];return s&&s.arr||null},tarr=(k,i)=>({arr:[k,i],tg:()=>[tcard(k)()[0],$('board').children[i]],board:1,hand:1});
+function estSteps(){const tap=TOUCH?'Tap':'Click';if(vvLiga())return[
+ {ic:'👋',t:'Beat the Scarecrow! <b>Drag</b> <b>Mira</b> to the sky.',...tarr('e1',4),wait:'posta'},
+ {ic:'🛡️',t:`He is about to attack! <b>${tap}</b> when the ring closes.`,def:1,wait:'def'},
+ {ic:'🛡️',t:'<b>Nice!</b> Now the <b>Veil</b>: its arrow <b>fires Mira</b>.',...tarr('veu',7),wait:'posta',yay:1},
+ {ic:'↔️',t:'<b>COMBO!</b> One star to go: drag the <b>Twin Star</b>.',...tarr('gemea',3),wait:'posta',yay:1},
+ {ic:'☝️',t:'<b>Drag</b> across the 3 stars and let go!',tg:()=>ALL9.filter(isStar).map(i=>$('board').children[i]),allow:['trace'],wait:'trace',board:1,yay:1}
+];return[
  {ic:'👋',t:`Beat the Scarecrow! ${tap} <b>Mira</b>.`,tg:tcard('e1'),allow:['card',cidx('e1')],wait:'select',hand:1},
  {ic:'⬇️',t:'Now the <b>middle of the sky</b>.',tg:tcell(4),allow:['cell',4],wait:'posta',board:1,pv:4,hand:1},
  {ic:'🛡️',t:`It became a star! ${tap} the <b>Veil</b>.`,tg:tcard('veu'),allow:['card',cidx('veu')],wait:'select',hand:1,yay:1},
@@ -3098,6 +3148,10 @@ function estSteps(){const tap=TOUCH?'Tap':'Click';return[
 function startEst(chega){closeModal();if(TOUR)tourEnd(true);R={v:2,w:1,mode:'t',hp:60,maxhp:60,deck:[],relics:[],floor:0,map:null,kills:0,tut:true,est:1,hero:'lia',eq:{},lv:{},dust:0};T={i:0,steps:estSteps(),free:false,est:1};
   C=newC('tut',{k:'espantalho',n:EN.espantalho.n,hp:90,mhp:90,blk:0,str:0,poison:0,pi:0,bonus:0},['e1','veu','gemea','conste'].map((k,id)=>({k,up:false,id})).reverse());C.tut=true;
   setTheme(1);setFoe('espantalho');show('combat');playerTurn();C.plays=4;C.msg='';renderCombat();if(!chega)tutShow();evt('first_level_started');if(window.SITE)SITE.msg('level_started',{world:'0',level:'0'})}
+/* o Espantalho revida uma vez: aula da defesa */
+async function estDef(){const c=C;C.busy=true;renderCombat();tutApply();await sleep(350);if(c!==C)return;await vvAtaca(C.e,{k:'atk',d:2,n:1});if(c!==C||!T)return;R.hp=Math.max(10,R.hp);C.busy=false;renderCombat();tutEvent('def')}
+/* fala do balão no meio de um golpe, sem mudar de passo */
+function tutDiz(ic,t){const co=$('coach'),p=$('ctx');if(co.hidden||p.innerHTML!==t){$('cico').innerHTML=emj(ic);p.innerHTML=t;$('cnext').hidden=true;co.classList.add('est');co.hidden=true;void co.offsetWidth;co.hidden=false}$('chint').hidden=true;tutApply(1)}
 /* a constelação fechou: clarão, chuva de golpes, vitória e baú */
 async function estFim(){if(!T||!T.est||T.fim)return;T.fim=1;C.busy=true;$('coach').hidden=true;evt('first_constellation');
   const f=$('foeart'),r=f.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
@@ -3110,27 +3164,34 @@ function startTutorial(){closeModal();if(TOUR)tourEnd(true);R={v:2,w:1,mode:'t',
   const order=['faisca','veu','gemea','orvalho','conste','cadente','faisca','veu','gemea','faisca','veu','faisca','gemea','veu','faisca','orvalho','faisca'];
   C=newC('tut',{k:'espantalho',n:EN.espantalho.n,hp:TRC()?90:62,mhp:TRC()?90:62,blk:0,str:0,poison:0,pi:0,bonus:0},order.map((k,id)=>({k,up:false,id})).reverse());C.tut=true;
   setTheme(1);setFoe('espantalho');show('combat');playerTurn();tutShow()}
-function tutShow(){if(!T)return;$('coach').classList.toggle('est',!!T.est);const s=T.steps[T.i];if(!s||T.free){$('coach').hidden=true;tutApply();return}
+function tutShow(){if(!T)return;const s=T.steps[T.i];$('coach').classList.toggle('est',!!(T.est||s&&s.arr));if(!s||T.free){$('coach').hidden=true;tutApply();return}
   $('cbar').firstChild.style.width=Math.round(100*(T.i+1)/T.steps.length)+'%';$('cico').innerHTML=emj(s.ic||'⭐');$('ctx').innerHTML=s.t;$('chint').hidden=true;
   $('cnext').hidden=!s.btn;$('cnext').textContent=typeof s.btn==='string'?s.btn:'Continue';
   if(s.pv!=null&&C&&C.sel>=0&&!C.busy){C.pv=s.pv;C.touch=TOUCH;renderCombat()}
-  const co=$('coach');co.hidden=true;void co.offsetWidth;co.hidden=false;if(s.yay){SFX.yay()}tutApply()}
-function tutApply(){document.querySelectorAll('.thl').forEach(e=>e.classList.remove('thl'));$('tdim').hidden=true;$('thand').hidden=true;if(!T||T.free||$('s-combat').hidden)return;const s=T.steps[T.i];if(!s)return;
+  const co=$('coach');co.hidden=true;void co.offsetWidth;co.hidden=false;if(s.yay){SFX.yay()}tutApply();if(s.def)estDef()}
+/* balão entre o céu e a mão */
+function tutBaixo(){const co=$('coach'),b=$('board').getBoundingClientRect(),h=$('hand').getBoundingClientRect();co.style.bottom='';co.style.top=Math.round(Math.max(b.bottom+4,Math.min(h.top-co.offsetHeight-10,b.bottom+30)))+'px'}
+function maoPara(){$('thand').getAnimations().forEach(a=>{if(a.id==='puxa')a.cancel()})}
+function tutApply(def){maoPara();document.querySelectorAll('.thl').forEach(e=>e.classList.remove('thl'));$('tdim').hidden=true;$('thand').hidden=true;if(!T||T.free||$('s-combat').hidden)return;const s=T.steps[T.i];if(!s)return;
+  /* defesa: nada escurece, o balão desce para cima da mão e a mãozinha só aparece na hora certa */
+  if(def===1||s.def){const co=$('coach'),h=$('hand').getBoundingClientRect();co.style.bottom='';co.style.top=Math.round(Math.min(h.top,innerHeight-co.offsetHeight-8))+'px';if(VE.trava){const m=$('thand'),t=$('vhero').getBoundingClientRect();if(!m.innerHTML)m.innerHTML=MAO;m.hidden=false;m.style.left=(t.left+t.width/2-6)+'px';m.style.top=(t.top+t.height*.5)+'px'}return}
   const els=s.tg?s.tg().filter(Boolean):[];els.forEach(e=>e.classList.add('thl'));$('tdim').hidden=$('coach').hidden;
   let r=null;
   if(s.board)r=$('board').getBoundingClientRect();else if(els.length)r=els.map(e=>e.getBoundingClientRect()).reduce((a,b)=>({top:Math.min(a.top,b.top),bottom:Math.max(a.bottom,b.bottom)}));
-  if(T.est){/* na primeira fase o inimigo fica à vista: balão entre o céu e a mão */$('foe').classList.add('thl');const co=$('coach'),b=$('board').getBoundingClientRect(),h=$('hand').getBoundingClientRect();co.style.bottom='';co.style.top=Math.round(Math.max(b.bottom+4,Math.min(h.top-co.offsetHeight-10,b.bottom+30)))+'px'}else placeCoach(r,s.below||s.board);
-  if(s.hand&&els.length&&!$('coach').hidden){const h=$('thand');if(!h.innerHTML)h.innerHTML=MAO;const t=els[0].getBoundingClientRect();h.hidden=false;h.style.left=(t.left+t.width/2-18)+'px';h.style.top=Math.min(t.top+t.height*.55,innerHeight-60)+'px'}}
-function tutAllow(type,i){if(!T||T.free)return true;const s=T.steps[T.i];if(!s||!s.allow||s.allow[0]!==type)return false;if(s.allow.length<2)return true;const v=typeof s.allow[1]==='function'?s.allow[1]():s.allow[1];return v===i}
-function tutEvent(ev){if(!T||T.free)return;const s=T.steps[T.i];if(s&&s.wait===ev){T.i++;if(T.est)evt('first_level_step',{step:T.i});tutShow()}}
-function tutNo(){SFX.err();if(!T)return;const h=$('chint');h.textContent=['Almost! Tap where the hand points.','Oops! It\'s the glowing one.','Try again: follow the hand.'][Math.floor(Math.random()*3)];h.hidden=false;shake($('coach'));tutApply()}
-function tutClear(){T=null;$('coach').classList.remove('est');if(TOUR)return;$('coach').hidden=true;$('tdim').hidden=true;$('thand').hidden=true;document.querySelectorAll('.thl').forEach(e=>e.classList.remove('thl'))}
+  if(T.est){/* na primeira fase o inimigo fica à vista: balão entre o céu e a mão */$('foe').classList.add('thl');tutBaixo()}else if(s.arr)tutBaixo();else placeCoach(r,s.below||s.board);
+  if(s.hand&&els.length&&!$('coach').hidden){const h=$('thand');if(!h.innerHTML)h.innerHTML=MAO;const t=els[0].getBoundingClientRect();h.hidden=false;h.style.left=(t.left+t.width/2-18)+'px';h.style.top=Math.min(t.top+t.height*.55,innerHeight-60)+'px';
+    /* arrastar: a mãozinha leva a carta até a casa */
+    if(s.arr&&els[1]){const z=els[1].getBoundingClientRect(),x=z.left+z.width/2-t.left-t.width/2,y=z.top+z.height*.45-t.top-t.height*.55,m=h.animate([{transform:'scale(1.1)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.16},{transform:`translate(${x}px,${y}px) scale(.9)`,opacity:1,offset:.72,easing:'ease-out'},{transform:`translate(${x}px,${y}px) scale(1.1)`,opacity:0}],{duration:1700,iterations:Infinity,easing:'ease-in-out'});m.id='puxa'}}}
+function tutAllow(type,i){if(!T||T.free)return true;const s=T.steps[T.i];if(s&&s.arr){const n=cidx(s.arr[0])();return type==='card'?i===n:type==='cell'?i===s.arr[1]&&C.sel===n:false}if(!s||!s.allow||s.allow[0]!==type)return false;if(s.allow.length<2)return true;const v=typeof s.allow[1]==='function'?s.allow[1]():s.allow[1];return v===i}
+function tutEvent(ev){if(!T||T.free)return;const s=T.steps[T.i];if(s&&s.arr&&ev==='select'){C.pv=s.arr[1];C.touch=TOUCH;renderCombat();tutApply();return}if(s&&s.wait===ev){T.i++;if(T.est)evt('first_level_step',{step:T.i,of:T.steps.length});tutShow()}}
+function tutNo(){SFX.err();if(!T)return;const h=$('chint');h.textContent=['Almost! Follow the little hand.','Oops! It\'s the glowing one.','Try again: follow the hand.'][Math.floor(Math.random()*3)];h.hidden=false;shake($('coach'));tutApply()}
+function tutClear(){T=null;maoPara();document.body.classList.remove('puxa');$('coach').classList.remove('est');if(TOUR)return;$('coach').hidden=true;$('tdim').hidden=true;$('thand').hidden=true;document.querySelectorAll('.thl').forEach(e=>e.classList.remove('thl'))}
 $('cnext').onclick=()=>{SFX.click();if(TOUR){TOUR.i++;tourShow();return}if(!T)return;const s=T.steps[T.i];if(s.free)T.free=true;else T.i++;tutShow()};
 /* sair no meio de um golpe espera o golpe acabar */
 const livre=f=>{const t=()=>C&&C.busy&&!$('s-combat').hidden?setTimeout(t,120):f();t()};
 $('cskip').onclick=()=>{if(TOUR){tourEnd(true);return}if(!T)return;if(C&&C.busy){livre($('cskip').onclick);return}if(T)evt('tutorial_skipped',{step:T.i,first:T.est?1:0});store.set('tut',1);tutClear();C=null;R=null;if(convPode())convNome();else toMenu()};
 function tutDone(){if(T&&T.est){estFim();return}evt('tutorial_completed');P.seen.tutc=1;saveP();store.set('tut',1);tutClear();C=null;show('reward');
-  const it=[['faisca','<b>1.</b> Pick a card and place it in the sky. It becomes a star!'],['conste','<b>2.</b> Arrows pointing at other stars make <b>combos</b>.'],['veu','<b>3.</b> <b>Shield</b> protects you from the next hit.'],TRC()?['conste','<b>4.</b> <b>Drag</b> across 3 stars: the constellation attacks!']:['cloud','<b>4.</b> Clouds cover spaces in the sky for a while.']];
+  const it=[['faisca',vvLiga()?'<b>1.</b> <b>Drag</b> a card to the sky. It becomes a star!':'<b>1.</b> Pick a card and place it in the sky. It becomes a star!'],['conste','<b>2.</b> Arrows pointing at other stars make <b>combos</b>.'],['veu',vvLiga()?'<b>3.</b> <b>Tap</b> when the ring closes: you <b>block</b>.':'<b>3.</b> <b>Shield</b> protects you from the next hit.'],TRC()?['conste','<b>4.</b> <b>Drag</b> across 3 stars: the constellation attacks!']:['cloud','<b>4.</b> Clouds cover spaces in the sky for a while.']];
   $('s-reward').innerHTML=`<div class="evart">${ico('sol','')}</div><h2>Well done!</h2><p>Remember:</p>${it.map(([k,t])=>`<div class="relicbox"><div class="ri" style="color:var(--star)">${cbArt(k)}</div><div>${t}</div></div>`).join('')}<button class="big" id="tgo" style="margin-top:12px">Continue</button>`;
   $('tgo').onclick=()=>{SFX.click();if(convPode())convNome();else toMenu()}}
 /*DBG*/
