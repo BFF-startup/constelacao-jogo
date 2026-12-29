@@ -1582,7 +1582,7 @@ var TP=EN?['Tip: arrows make a star fire its neighbor.','Tip: combos of 3+ stars
 if(!novo)tp.textContent=TP[Math.random()*TP.length|0];S.querySelector('.go').textContent=EN?(novo?'Tap to begin':'Tap to play'):novo?'Toque para começar':'Toque para jogar';
 /* O celular só solta som depois do toque. Por isso o toque vem primeiro, com o jogo descendo por trás: aí a constelação se liga e cada estrela toca uma nota
    da melodia da estrelinha, até o nome chegar com um acorde (arte/som/carrega.py). Nada disso espera à toa: se o jogo já chegou, é só o tempo da música. */
-var MEL=[-8,-5,0,-1,-3,-1,-5,-3,0,4],PASSO=novo?210:78,RESTO=novo?1200:560,som={},ac=null,saida=null;
+var MEL=[-8,-5,0,-1,-3,-1,-5,-3,0,4],PASSO=novo?290:190,RESTO=novo?1400:900,som={},ac=null,saida=null;
 if(window.__pedeMus)__pedeMus('carrega');
 function liga(){var A=window.AudioContext||window.webkitAudioContext;if(!A||window.__mudo)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=window.__ac=window.__ac||new A();if(ac.state!=='running')ac.resume();saida=ac.createGain();saida.connect(ac.destination)}catch(e){ac=null}}
 /* decodifica antes do toque, para a primeira nota sair na hora */
@@ -1601,8 +1601,8 @@ function fecha(){if(done!==2)return;done=3;window.__splash=0;try{window.__unlock
  var some=function(){S.classList.add('out');setTimeout(function(){S.remove()},500)};if(!novo){some();return}
  /* primeira vez: a cena assume este mesmo céu, sem corte */
  CEU.vivo=1;var n=0,e=function(){if(document.getElementById('cena')){S.remove();return}if(document.getElementById('conv')||++n>50){CEU.vivo=0;some();return}setTimeout(e,30)};e()}
-/* 1º toque começa; outro toque, com o nome na tela, já entra */
-function toque(){if(done===0){done=1;tg=tv=performance.now();S.classList.remove('ready0');S.classList.add('vai');liga()}else if(done===2)fecha()}
+/* 1º toque começa; outro toque apressa (quem já joga) e, com o nome na tela, já entra */
+function toque(){if(done===0){done=1;tg=tv=performance.now();S.classList.remove('ready0');S.classList.add('vai');liga()}else if(done===1&&!novo)PASSO=45;else if(done===2)fecha()}
 /* avisa o site que o jogo chegou, mesmo antes do toque */
 (function pr(){if(window.__gameReady){if(window.SITE)SITE.pronto();return}setTimeout(pr,window.SITE?20:60)})();
 S.addEventListener('click',toque);
