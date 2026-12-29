@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Beta"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>window.LANG=(function(){try{var l=JSON.parse(localStorage.getItem('cdb_'+'lang'));if(l==='pt'||l==='en')return l}catch(e){}return/^pt/i.test(navigator.language||'')?'pt':'en'})();document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 /* arquivos do jogo: se a rede falhar, tenta de novo; se o arquivo sumiu (versão nova no ar), recarrega a página */
-window.__som={};window.__mus={};window.__musTem=["m2","m3","m4","m5","m6","m7","m8","m9","mini","mapa","loja","descanso","misterio","derrota","m10","devorador","vitoria","coro1","coro2","coro3","coro4","coro5","coro6","coro7","coro8","coro9","coro10"];var ARQ={"pt":"j/pt-20636075c5.js","en":"j/en-8f2d37aead.js","sons":"j/sons-9de3a4f995.js","mus-ceu":"j/mus-ceu-b02a25902f.js","mus-luta":"j/mus-luta-e9ea1d138d.js","mus-chefe":"j/mus-chefe-ec54a0d0f3.js","mus-abertura":"j/mus-abertura-492b4782e2.js","mus-carrega":"j/mus-carrega-92d4e6f131.js","mus-m2":"j/mus-m2-00ea66e5ca.js","mus-m3":"j/mus-m3-b08c6b8a15.js","mus-m4":"j/mus-m4-e6553b9c42.js","mus-m5":"j/mus-m5-3bc3fb8e00.js","mus-m6":"j/mus-m6-ee5e284efd.js","mus-m7":"j/mus-m7-176f4cdd00.js","mus-m8":"j/mus-m8-b1b4216974.js","mus-m9":"j/mus-m9-4d98af50c7.js","mus-mini":"j/mus-mini-84577feeca.js","mus-mapa":"j/mus-mapa-acfe2158b0.js","mus-loja":"j/mus-loja-3104b2df0a.js","mus-descanso":"j/mus-descanso-609947dcb6.js","mus-misterio":"j/mus-misterio-26862e378d.js","mus-derrota":"j/mus-derrota-81c9724278.js","mus-m10":"j/mus-m10-573899c3a0.js","mus-devorador":"j/mus-devorador-546dbfa67c.js","mus-vitoria":"j/mus-vitoria-c044c3ed77.js","mus-coro1":"j/mus-coro1-9cf285b992.js","mus-coro2":"j/mus-coro2-7197a5cb0b.js","mus-coro3":"j/mus-coro3-46bd7d204b.js","mus-coro4":"j/mus-coro4-248499219f.js","mus-coro5":"j/mus-coro5-5f23e4b27f.js","mus-coro6":"j/mus-coro6-b74a5fa982.js","mus-coro7":"j/mus-coro7-df4eaa1256.js","mus-coro8":"j/mus-coro8-fe51ba1e63.js","mus-coro9":"j/mus-coro9-b239acbb15.js","mus-coro10":"j/mus-coro10-93fe5686db.js"};(function(){var foi={},esp={};
+window.__som={};window.__mus={};window.__musTem=["m2","m3","m4","m5","m6","m7","m8","m9","mini","mapa","loja","descanso","misterio","derrota","m10","devorador","vitoria","coro1","coro2","coro3","coro4","coro5","coro6","coro7","coro8","coro9","coro10"];var ARQ={"pt":"j/pt-371ebbf6a7.js","en":"j/en-4579af4cdd.js","sons":"j/sons-9de3a4f995.js","mus-ceu":"j/mus-ceu-b02a25902f.js","mus-luta":"j/mus-luta-e9ea1d138d.js","mus-chefe":"j/mus-chefe-ec54a0d0f3.js","mus-abertura":"j/mus-abertura-492b4782e2.js","mus-carrega":"j/mus-carrega-92d4e6f131.js","mus-m2":"j/mus-m2-00ea66e5ca.js","mus-m3":"j/mus-m3-b08c6b8a15.js","mus-m4":"j/mus-m4-e6553b9c42.js","mus-m5":"j/mus-m5-3bc3fb8e00.js","mus-m6":"j/mus-m6-ee5e284efd.js","mus-m7":"j/mus-m7-176f4cdd00.js","mus-m8":"j/mus-m8-b1b4216974.js","mus-m9":"j/mus-m9-4d98af50c7.js","mus-mini":"j/mus-mini-84577feeca.js","mus-mapa":"j/mus-mapa-acfe2158b0.js","mus-loja":"j/mus-loja-3104b2df0a.js","mus-descanso":"j/mus-descanso-609947dcb6.js","mus-misterio":"j/mus-misterio-26862e378d.js","mus-derrota":"j/mus-derrota-81c9724278.js","mus-m10":"j/mus-m10-573899c3a0.js","mus-devorador":"j/mus-devorador-546dbfa67c.js","mus-vitoria":"j/mus-vitoria-c044c3ed77.js","mus-coro1":"j/mus-coro1-9cf285b992.js","mus-coro2":"j/mus-coro2-7197a5cb0b.js","mus-coro3":"j/mus-coro3-46bd7d204b.js","mus-coro4":"j/mus-coro4-248499219f.js","mus-coro5":"j/mus-coro5-5f23e4b27f.js","mus-coro6":"j/mus-coro6-b74a5fa982.js","mus-coro7":"j/mus-coro7-df4eaa1256.js","mus-coro8":"j/mus-coro8-fe51ba1e63.js","mus-coro9":"j/mus-coro9-b239acbb15.js","mus-coro10":"j/mus-coro10-93fe5686db.js"};(function(){var foi={},esp={};
 window.__traz=function(n,f,i){i=i||0;if(!i){if(foi[n]===2){f&&f();return}if(f)(esp[n]=esp[n]||[]).push(f);if(foi[n])return;foi[n]=1}var s=document.createElement('script');s.src=ARQ[n]+(i>1?'?'+i:'');s.async=true;s.onload=function(){foi[n]=2;var L=esp[n]||[];esp[n]=0;L.forEach(function(g){g()})};
 s.onerror=function(){s.remove();if(i>=2&&(n==='pt'||n==='en')&&!/[?&]r=/.test(location.search)&&/^http/.test(location.protocol)&&navigator.onLine!==false){location.replace(location.pathname+'?r='+Date.now()+location.hash);return}setTimeout(function(){__traz(n,0,i+1)},Math.min(8000,600*(i+1)))};document.head.appendChild(s)};
 window.__pedeMus=function(k){__traz('mus-'+k)};
@@ -1544,6 +1544,29 @@ body:has(#s-combat:not([hidden])) #top .chip:has(#thp),body:has(#s-combat:not([h
 .orgi.falta{background:#141a40}.orgi.falta svg{opacity:.4}.orgi.somb{background:#4a5aa8}.orgi.somb svg{filter:brightness(0)}.orgi.on{background:#46328a}
 .origx{margin:0;min-height:44px;font-size:17px;line-height:1.25;color:#fff}.origx b{color:#ffd84d}
 .mdt{margin:20px 0 4px;color:#ffd84d;text-align:center}
+
+/* teste geral (29/12): textos que não cabiam, preços no centro, raridade à vista */
+.vtr .price{display:flex!important;align-items:center;justify-content:center;gap:4px}
+#s-bag .vtr .shopitem.r0{box-shadow:inset 0 0 0 2px #aab4dc!important}#s-bag .vtr .shopitem.r1{box-shadow:inset 0 0 0 2px #5fae5a!important}#s-bag .vtr .shopitem.r2{box-shadow:inset 0 0 0 2px #4f8fe0!important}#s-bag .vtr .shopitem.r3{box-shadow:inset 0 0 0 2px #b884f0!important}#s-bag .vtr .shopitem.r4{box-shadow:inset 0 0 0 2px #ffa62e!important}
+#coach.est:has(#chint:not([hidden])) :is(#ctx,#cico){display:none}
+.mbig.on,.mbig.on b{text-shadow:none!important}
+.acr i.somb{display:contents}.acr i.somb svg{filter:brightness(0)}
+.evres{font-size:20px;color:#ffd84d;text-align:center;margin:4px 0 12px}
+#foest.mtc{gap:2px}#foest.mtc span{font-size:12px;line-height:12px;padding:0 3px;border-width:2px!important;letter-spacing:-.3px}
+#piles{white-space:nowrap}
+.v2 .cell.fx-som .msi{filter:drop-shadow(2px 0 0 #d9c8ff) drop-shadow(-2px 0 0 #d9c8ff) drop-shadow(0 2px 0 #d9c8ff) drop-shadow(0 -2px 0 #d9c8ff)}
+@media(prefers-reduced-motion:reduce){#fim.liga .fml g g{opacity:1}}
+#hand.apt .cd:not(:last-child):not(.sel) .vl{right:auto;width:calc(100% + var(--ov)*2);font-size:24px;letter-spacing:-1px}
+#coach.est #chint{border:0!important;border-image:none!important;background:none!important;padding:0!important;margin:4px 0!important;color:#b8321f!important;font-size:inherit}
+.hgrid.hnew{display:flex;flex-wrap:wrap;justify-content:center}.hgrid.hnew>*{flex:0 0 96px}
+#nav .nb{position:relative}#nav #bbag .dot{position:absolute;top:-6px;right:4px;font-style:normal;background:#ff5a4a;color:#fff;border:2px solid #0b0d1f;min-width:20px;height:20px;line-height:18px;font-size:16px;text-align:center;box-sizing:border-box}
+/* Truque: 4 prêmios cabem sem rolar */
+#rwc.rw4{grid-template-columns:repeat(2,minmax(0,200px));gap:10px 14px;zoom:.8;padding:0 4px}#rwc.rw4 .cd.big{min-height:0;padding-bottom:4px!important}#rwc.rw4 .tx{font-size:17px!important;line-height:1.05}
+@media(max-height:700px){#rwc.rw4{zoom:.68}}
+/* celular deitado: o jogo é em pé */
+#deit{display:none}@media(orientation:landscape) and (max-height:480px) and (pointer:coarse){#deit.on{display:grid;position:fixed;inset:0;z-index:99;place-items:center;background:#0b1030;color:#ffd84d;font-size:28px;text-align:center}}
+/* lista de novidades: a beirada some para mostrar que tem mais embaixo */
+.nvl{padding-bottom:26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),#0000);mask-image:linear-gradient(#000 calc(100% - 30px),#0000)}
 </style>
 </head>
 <body class="v2 tr">
