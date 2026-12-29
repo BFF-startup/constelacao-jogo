@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Beta"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>window.LANG=(function(){try{var l=JSON.parse(localStorage.getItem('cdb_'+'lang'));if(l==='pt'||l==='en')return l}catch(e){}return/^pt/i.test(navigator.language||'')?'pt':'en'})();document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 /* arquivos do jogo: se a rede falhar, tenta de novo; se o arquivo sumiu (versão nova no ar), recarrega a página */
-window.__som={};window.__mus={};window.__musTem=["m2","m3","m4","m5","m6","m7","m8","m9","mini","mapa","loja","descanso","misterio","derrota","m10","devorador","vitoria","coro1","coro2","coro3","coro4","coro5","coro6","coro7","coro8","coro9","coro10"];var ARQ={"pt":"j/pt-0e77e07e5a.js","en":"j/en-6039ddea48.js","sons":"j/sons-9de3a4f995.js","mus-ceu":"j/mus-ceu-b02a25902f.js","mus-luta":"j/mus-luta-e9ea1d138d.js","mus-chefe":"j/mus-chefe-ec54a0d0f3.js","mus-abertura":"j/mus-abertura-492b4782e2.js","mus-carrega":"j/mus-carrega-92d4e6f131.js","mus-m2":"j/mus-m2-00ea66e5ca.js","mus-m3":"j/mus-m3-b08c6b8a15.js","mus-m4":"j/mus-m4-e6553b9c42.js","mus-m5":"j/mus-m5-3bc3fb8e00.js","mus-m6":"j/mus-m6-ee5e284efd.js","mus-m7":"j/mus-m7-176f4cdd00.js","mus-m8":"j/mus-m8-b1b4216974.js","mus-m9":"j/mus-m9-4d98af50c7.js","mus-mini":"j/mus-mini-84577feeca.js","mus-mapa":"j/mus-mapa-acfe2158b0.js","mus-loja":"j/mus-loja-3104b2df0a.js","mus-descanso":"j/mus-descanso-609947dcb6.js","mus-misterio":"j/mus-misterio-26862e378d.js","mus-derrota":"j/mus-derrota-81c9724278.js","mus-m10":"j/mus-m10-573899c3a0.js","mus-devorador":"j/mus-devorador-546dbfa67c.js","mus-vitoria":"j/mus-vitoria-c044c3ed77.js","mus-coro1":"j/mus-coro1-9cf285b992.js","mus-coro2":"j/mus-coro2-7197a5cb0b.js","mus-coro3":"j/mus-coro3-46bd7d204b.js","mus-coro4":"j/mus-coro4-248499219f.js","mus-coro5":"j/mus-coro5-5f23e4b27f.js","mus-coro6":"j/mus-coro6-b74a5fa982.js","mus-coro7":"j/mus-coro7-df4eaa1256.js","mus-coro8":"j/mus-coro8-fe51ba1e63.js","mus-coro9":"j/mus-coro9-b239acbb15.js","mus-coro10":"j/mus-coro10-93fe5686db.js"};(function(){var foi={},esp={};
+window.__som={};window.__mus={};window.__musTem=["m2","m3","m4","m5","m6","m7","m8","m9","mini","mapa","loja","descanso","misterio","derrota","m10","devorador","vitoria","coro1","coro2","coro3","coro4","coro5","coro6","coro7","coro8","coro9","coro10"];var ARQ={"pt":"j/pt-fb347414a6.js","en":"j/en-5ceae57c12.js","sons":"j/sons-9de3a4f995.js","mus-ceu":"j/mus-ceu-b02a25902f.js","mus-luta":"j/mus-luta-e9ea1d138d.js","mus-chefe":"j/mus-chefe-ec54a0d0f3.js","mus-abertura":"j/mus-abertura-492b4782e2.js","mus-carrega":"j/mus-carrega-92d4e6f131.js","mus-m2":"j/mus-m2-00ea66e5ca.js","mus-m3":"j/mus-m3-b08c6b8a15.js","mus-m4":"j/mus-m4-e6553b9c42.js","mus-m5":"j/mus-m5-3bc3fb8e00.js","mus-m6":"j/mus-m6-ee5e284efd.js","mus-m7":"j/mus-m7-176f4cdd00.js","mus-m8":"j/mus-m8-b1b4216974.js","mus-m9":"j/mus-m9-4d98af50c7.js","mus-mini":"j/mus-mini-84577feeca.js","mus-mapa":"j/mus-mapa-acfe2158b0.js","mus-loja":"j/mus-loja-3104b2df0a.js","mus-descanso":"j/mus-descanso-609947dcb6.js","mus-misterio":"j/mus-misterio-26862e378d.js","mus-derrota":"j/mus-derrota-81c9724278.js","mus-m10":"j/mus-m10-573899c3a0.js","mus-devorador":"j/mus-devorador-546dbfa67c.js","mus-vitoria":"j/mus-vitoria-c044c3ed77.js","mus-coro1":"j/mus-coro1-9cf285b992.js","mus-coro2":"j/mus-coro2-7197a5cb0b.js","mus-coro3":"j/mus-coro3-46bd7d204b.js","mus-coro4":"j/mus-coro4-248499219f.js","mus-coro5":"j/mus-coro5-5f23e4b27f.js","mus-coro6":"j/mus-coro6-b74a5fa982.js","mus-coro7":"j/mus-coro7-df4eaa1256.js","mus-coro8":"j/mus-coro8-fe51ba1e63.js","mus-coro9":"j/mus-coro9-b239acbb15.js","mus-coro10":"j/mus-coro10-93fe5686db.js"};(function(){var foi={},esp={};
 window.__traz=function(n,f,i){i=i||0;if(!i){if(foi[n]===2){f&&f();return}if(f)(esp[n]=esp[n]||[]).push(f);if(foi[n])return;foi[n]=1}var s=document.createElement('script');s.src=ARQ[n]+(i>1?'?'+i:'');s.async=true;s.onload=function(){foi[n]=2;var L=esp[n]||[];esp[n]=0;L.forEach(function(g){g()})};
 s.onerror=function(){s.remove();if(i>=2&&(n==='pt'||n==='en')&&!/[?&]r=/.test(location.search)&&/^http/.test(location.protocol)&&navigator.onLine!==false){location.replace(location.pathname+'?r='+Date.now()+location.hash);return}setTimeout(function(){__traz(n,0,i+1)},Math.min(8000,600*(i+1)))};document.head.appendChild(s)};
 window.__pedeMus=function(k){__traz('mus-'+k)};
@@ -1424,13 +1424,12 @@ html[lang=en] #splash h1{font-size:clamp(34px,11.2vw,62px)!important;letter-spac
 #vvar.ar8{--k:#8fa8ff;--k2:#cfe0ff}#vvar.ar8 i{animation-name:vvchuva;animation-duration:calc(var(--d)*.14)}#vvar.ar9{--k:#ffb84a;--k2:#fff0c0}#vvar.ar10{--k:#b070ff;--k2:#f0dcff}#vvar.ar10 i{animation-name:vvsuga}
 /* barra que escorre */
 .vvg{position:absolute;left:0;top:0;bottom:0;background:#fff3b0;transition:width .45s ease-in .3s}
-/* defesa: o anel fecha no herói */
-#vvdef{position:absolute;width:0;height:0;pointer-events:none;z-index:10;visibility:hidden}#vvdef.on{visibility:visible}#vvdef>*{position:absolute;left:0;top:0;width:var(--w);height:var(--w);background:center/100% 100% no-repeat;image-rendering:pixelated;transform:translate(-50%,-50%)}#vvdef>i{opacity:.85}
-#vvdef.cedo>b{filter:grayscale(1) brightness(.6)}#vvdef.bom>b{filter:hue-rotate(160deg) saturate(1.4)}#vvdef.perf>b{filter:brightness(1.7)}
+/* golpe forte: brilho no inimigo, rastro do dedo e o risco do rebate */
+.vvgl{position:absolute;left:50%;top:44%;width:74px;height:74px;z-index:4;background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}.vvras{position:absolute;background:#fff6c8;box-shadow:0 0 0 3px #ffb03a;pointer-events:none}.vvcor{position:absolute;background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;z-index:12}.vvgr.cedo{color:#c9d2ec}
 .vvgr{position:absolute;z-index:11;font:700 30px/1 'Jersey 15',monospace;color:#8fd0ff;text-shadow:2px 2px 0 #0b0d1f,-2px -2px 0 #0b0d1f,2px -2px 0 #0b0d1f,-2px 2px 0 #0b0d1f,0 4px 0 #0b0d1f;white-space:nowrap;pointer-events:none;animation:vvgrt .9s ease-out forwards}.vvgr.perf{color:#ffd84d;font-size:38px}
 @keyframes vvgrt{0%{transform:scale(.4) rotate(-8deg)}14%{transform:scale(1.25) rotate(-3deg)}24%,70%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:translateY(-18px) rotate(-3deg);opacity:0}}
 .vvsom{position:absolute;z-index:1;width:150px;height:44px;border-radius:50%!important;background:#05061acc;pointer-events:none}
-#s-combat::after{content:'';position:absolute;inset:-60px -20px;background:#05061a;opacity:0;pointer-events:none;z-index:2;transition:opacity .25s}#s-combat.escuro::after{opacity:.5}#s-combat.escuro #vhero,#s-combat.escuro #vvdef{z-index:9}
+#s-combat::after{content:'';position:absolute;inset:-60px -20px;background:#05061a;opacity:0;pointer-events:none;z-index:2;transition:opacity .25s}#s-combat.escuro::after{opacity:.5}#s-combat.escuro #vhero{z-index:9}
 .vvr{position:absolute;background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
 .vvd{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}#foe.dead.semdie #foeart{animation:none}
 .vvex{position:absolute;right:-4px;top:-14px;z-index:3;font:700 44px/1 'Jersey 15',monospace;color:#ff5a4a;text-shadow:3px 0 0 #fff,-3px 0 0 #fff,0 3px 0 #fff,0 -3px 0 #fff,5px 0 0 #0b0d1f,-5px 0 0 #0b0d1f,0 5px 0 #0b0d1f,0 -5px 0 #0b0d1f;animation:vvexc .5s ease-out forwards}@keyframes vvexc{0%{transform:scale(.2)}25%{transform:scale(1.35)}40%,80%{transform:none;opacity:1}100%{opacity:0}}
@@ -1444,18 +1443,17 @@ html[lang=en] #splash h1{font-size:clamp(34px,11.2vw,62px)!important;letter-spac
 .vvbol{position:absolute;background:var(--bolha) center/100% 100%;image-rendering:pixelated;pointer-events:none}
 #vvcon{position:absolute;z-index:10;font:700 40px/1 'Jersey 15',monospace;pointer-events:none;text-shadow:3px 3px 0 #0b0d1f,-3px -3px 0 #0b0d1f,3px -3px 0 #0b0d1f,-3px 3px 0 #0b0d1f,0 6px 0 #0b0d1f}
 /* carta na mão do jogador */
-.vv #hand{touch-action:none}.vvmao{position:fixed!important;left:0;top:0;z-index:62;scale:1.16;pointer-events:none;transition:scale .13s ease-out,rotate .13s ease-out,opacity .13s;animation:none!important;filter:none}.vvmao.sobre{scale:.45;opacity:0}
+.vv{touch-action:none}.vvmao{position:fixed!important;left:0;top:0;z-index:62;scale:1.16;pointer-events:none;transition:scale .13s ease-out,rotate .13s ease-out,opacity .13s;animation:none!important;filter:none}.vvmao.sobre{scale:.45;opacity:0}
 .leva #hand .cd.sel{opacity:.18}.leva .cell.can:not(.st){animation:vvpode .7s ease-in-out infinite alternate}@keyframes vvpode{0%{scale:1}100%{scale:1.05}}
 .vv #foe.morto #intent,.vv #foe.morto #foest{visibility:hidden}
 .vv .vh>svg{transform-origin:50% 90%}
 /* poeira (vidrinho) e gema (estrela): desenho grande na loja, no presente e no Passe */
 .shopitem.chb .bigi.moe{line-height:0}.shopitem.chb .bigi.moe svg{width:66px;height:66px}.cd7 svg.i{width:38px;height:38px}.pt svg.i{width:42px;height:42px}
-/* aula: balão some enquanto a carta é arrastada; anel parado pulsa até o toque */
-.puxa #coach{opacity:.08}.puxa #thand{visibility:hidden}#thand{will-change:transform}#vvdef.trava>i{animation:vvtr .5s ease-in-out infinite alternate}#vvdef.trava{z-index:14}@keyframes vvtr{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.22)}}
+/* aula: balão some enquanto a carta é arrastada */
+.puxa #coach{opacity:.08}.puxa #thand{visibility:hidden}#thand{will-change:transform}
 
 /* ---------- revide, coroa, provocação, segurar acelera (revide.js) ---------- */
 #foest .tpc{display:inline-flex;align-items:center;gap:2px}.rvi{height:11px;width:auto;display:block}#foest .tpc.zz{background:#ffd84d!important}
-#vvdef.lar>b{filter:none}#vvdef.lar.bom>b,#vvdef.lar.perf>b{filter:brightness(1.5)}#vvdef.lar.cedo>b{filter:grayscale(1) brightness(.6)}
 .vvgr.rev{color:#ff9a4a;font-size:42px}
 .vv #foe.zonzo #foeart>svg:first-child,.vv #foe.zonzo #foeart>:first-child{animation:zonzo 1.1s ease-in-out infinite alternate!important;transform-origin:50% 92%}@keyframes zonzo{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
 .prv{position:absolute;z-index:12;max-width:150px;font:400 19px/1 'Jersey 15',monospace;color:#0b0d1f;background:#fffaf0;border:3px solid #0b0d1f;padding:5px 8px 6px;white-space:nowrap;pointer-events:none;transform-origin:0 100%;animation:prv 1.3s ease-out forwards}.prv::before{content:'';position:absolute;left:8px;bottom:-9px;width:6px;height:6px;background:#fffaf0;border:solid #0b0d1f;border-width:0 3px 3px}
@@ -1530,6 +1528,13 @@ html[lang=en] #splash h1{font-size:clamp(34px,11.2vw,62px)!important;letter-spac
 body:has(#s-combat:not([hidden])) #top .chip:has(#thp),body:has(#s-combat:not([hidden])) #top .chip:has(#tgd){display:none}
 .mtb{display:block;margin:10px auto 4px;font-size:19px!important;padding:9px 18px!important}.mtb i{font-style:normal;color:#2f8a3a;margin-right:3px}.mtb svg{width:22px!important;height:22px!important}
 #foename.longo,#foe.bossf #foename.longo{font-size:16px;letter-spacing:0}
+
+/* arma do golpe forte: na mão dele, voando ou fincada no chão */
+.arma{position:absolute;width:0;height:0;pointer-events:none;z-index:4}.arma .arz{position:absolute;left:-27px;top:-27px;width:54px;height:54px;display:block}.arma .arz svg{width:100%;height:100%;display:block;color:#ffd84d}.arma{transform:translate(-50%,-50%)}
+.arma.mao{left:80%;top:62%}.arma.mao .arz{animation:armb .9s ease-in-out infinite alternate}@keyframes armb{from{transform:rotate(-14deg)}to{transform:rotate(12deg) translateY(-4px)}}
+.arma.chao .arz{transform:rotate(128deg)}.arma.chao::before{content:'';position:absolute;left:-24px;top:14px;width:48px;height:12px;border-radius:50%!important;background:#05061a99}#foest .tpc.sar{background:#8fd0ff!important;color:#0b0d1f}
+.vv #foe.calou #intent{visibility:hidden}
+.vv #intent.danger u{color:#ffe58a!important}
 </style>
 </head>
 <body class="v2 tr">
